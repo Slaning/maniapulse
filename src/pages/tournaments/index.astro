@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TournamentBoard } from '../../components/TournamentBoard';
+import { tournaments } from '../../data/tournaments';
+---
+
+<BaseLayout
+  title="赛事大厅 — ManiaPulse"
+  description="浏览所有正在报名、进行中与已结束的 osu!mania 4K / 7K 国际及中文区赛事。"
+>
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <span class="font-mono-num text-xs font-semibold uppercase tracking-wider text-sky-400">
+        Tournament Directory
+      </span>
+      <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+        osu!mania 赛事大厅
+      </h1>
+      <p class="mt-1.5 text-sm text-slate-400">
+        汇总全球与中文区 4K / 7K 比赛报名窗口、段位要求、图池倾向与官方链接。
+      </p>
+    </div>
+
+    <a
+      href="/submit"
+      class="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/35 bg-sky-500/10 px-3.5 py-2 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20"
+    >
+      主办方提交新赛事 →
+    </a>
+  </div>
+
+  <TournamentBoard client:load tournaments={tournaments} />
+</BaseLayout>

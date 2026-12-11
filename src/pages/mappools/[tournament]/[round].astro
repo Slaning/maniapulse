@@ -1,0 +1,200 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { KeyModeBadge } from '../../../components/KeyModeBadge';
+import { MappoolRoundPost } from '../../../components/MappoolRoundPost';
+import {
+  mappoolGroups,
+  type MappoolRound,
+  type TournamentMappoolGroup,
+} from '../../../data/mappools';
+import { tournaments } from '../../../data/tournaments';
+
+export function getStaticPaths() {
+  const paths: Array<{
+    params: { tournament: string; round: string };
+    props: { group: TournamentMappoolGroup; round: MappoolRound };
+  }> = [];
+
+  for (const group of mappoolGroups) {
+    for (const round of group.rounds) {
+      paths.push({
+        params: { tournament: group.tournamentSlug, round: round.roundSlug },
+        props: { group, round },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  group: TournamentMappoolGroup;
+  round: MappoolRound;
+}
+
+const { group, round } = Astro.props;
+const siblingRounds = group.rounds.filter((r) => r.roundSlug !== round.roundSlug);
+const hasTournamentDetailPage = tournaments.some((t) => t.slug === group.tournamentSlug);
+---
+
+<BaseLayout
+  title={`${group.tournamentName} · ${round.roundName}图池 — ManiaPulse`}
+  description={round.summary}
+>
+  <!-- Breadcrumb: 图池库 / 赛事 / 轮次 -->
+  <nav class="mb-5 flex flex-wrap items-center gap-2 text-xs text-slate-400" aria-label="面包屑">
+    <a href="/mappools" class="hover:text-sky-300">图池库</a>
+    <span class="text-slate-600">/</span>
+    <a href={`/mappools/${group.tournamentSlug}`} class="hover:text-sky-300">
+      {group.tournamentName}
+    </a>
+    <span class="text-slate-600">/</span>
+    <span class="text-slate-200">{round.roundName}</span>
+  </nav>
+
+  <article class="space-y-6">
+    <!-- Post Header -->
+    <header class="rounded-2xl border border-slate-800/90 bg-[#101521]/95 p-6">
+      <div class="flex flex-wrap items-center gap-2">
+        <KeyModeBadge mode={group.keyMode} size="md" />
+        <span class="rounded bg-fuchsia-500/15 px-2.5 py-0.5 font-mono-num text-xs font-bold text-fuchsia-300 ring-1 ring-fuchsia-400/35">
+          {round.roundShort}
+        </span>
+        <span class="font-mono-num text-xs text-slate-400">{round.publishedAt}</span>
+        <span class="text-slate-600">·</span>
+        <span class="text-xs text-slate-400">{round.author}</span>
+        {round.maps.length > 0 && (
+          <>
+            <span class="text-slate-600">·</span>
+            <span class="font-mono-num text-xs text-slate-300">共 {round.maps.length} 张谱面</span>
+          </>
+        )}
+      </div>
+
+      <h1 class="mt-3 text-2xl font-extrabold leading-snug tracking-tight text-white sm:text-3xl">
+        {group.tournamentName} · {round.roundName}图池
+      </h1>
+      <p class="mt-2.5 max-w-3xl text-sm leading-relaxed text-slate-300">{round.summary}</p>
+
+      <!-- One-Click Download Banner -->
+      <div class="mt-5 flex flex-col gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/[0.07] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-sm font-bold text-emerald-300">
+            <span>{round.download.label}</span>
+            {round.download.fileSize && (
+              <span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono-num text-[11px] font-medium text-emerald-200">
+                {round.download.fileSize}
+              </span>
+            )}
+            <span class="rounded bg-slate-900/80 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+              {round.download.provider}
+            </span>
+          </div>
+          <p class="mt-1 font-mono-num text-xs text-slate-400">
+            {round.download.status === 'ready' && round.download.url
+              ? `压缩包：${round.download.fileName ?? `${group.tournamentSlug}-${round.roundSlug}.zip`}`
+              : '暂未上传至 Google Drive，可使用右侧 osu!Collector 或等待网盘补档。'}
+          </p>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
+          {round.download.status === 'ready' && round.download.url ? (
+            <a
+              href={round.download.url}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 shadow-sm shadow-emerald-500/20 transition hover:bg-emerald-300"
+            >
+              ⬇ 一键打包下载
+            </a>
+          ) : (
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-slate-900/80 px-3.5 py-2 text-xs font-medium text-emerald-300/80">
+              待补充网盘链接
+            </span>
+          )}
+
+          {round.download.viewUrl && (
+            <a
+              href={round.download.viewUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-400/50 hover:text-emerald-300"
+            >
+              网盘详情页 ↗
+            </a>
+          )}
+
+          {round.collectorUrl && (
+            <a
+              href={round.collectorUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/50 hover:text-sky-300"
+            >
+              osu!Collector 合集 ↗
+            </a>
+          )}
+        </div>
+      </div>
+
+      <!-- Meta Links -->
+      <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-4 text-xs">
+        <a
+          href={`/mappools/${group.tournamentSlug}`}
+          class="rounded-md border border-slate-700 bg-slate-800/60 px-3 py-1.5 text-slate-200 transition hover:border-sky-400/50 hover:text-sky-300"
+        >
+          ← 返回 {group.tournamentName} 全部轮次
+        </a>
+        {hasTournamentDetailPage && (
+          <a
+            href={`/tournaments/${group.tournamentSlug}`}
+            class="rounded-md border border-slate-700 bg-slate-800/60 px-3 py-1.5 text-slate-200 transition hover:border-sky-400/50 hover:text-sky-300"
+          >
+            所属赛事页：{group.tournamentName} →
+          </a>
+        )}
+        {round.sourceUrl && (
+          <a
+            href={round.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="rounded-md border border-slate-700 bg-slate-800/60 px-3 py-1.5 text-slate-300 transition hover:border-sky-400/50 hover:text-white"
+          >
+            官方原页 / 主表 ↗
+          </a>
+        )}
+      </div>
+    </header>
+
+    <!-- Interactive Beatmap List (when individual beatmaps are indexed) -->
+    {round.maps.length > 0 ? (
+      <MappoolRoundPost client:load maps={round.maps} />
+    ) : (
+      <section class="rounded-2xl border border-slate-800/90 bg-[#0f131d]/95 p-6 text-sm text-slate-300">
+        <h2 class="text-base font-bold text-white">图池合包说明</h2>
+        <p class="mt-2 leading-relaxed text-slate-400">
+          本轮图池已提供完整压缩包一键下载（点击上方绿色「一键打包下载」按钮即可获取全部 <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono-num text-xs text-sky-300">.osz</code> 谱面）。单曲列表明细待补充。
+        </p>
+      </section>
+    )}
+
+    <!-- Other Rounds in Same Tournament -->
+    {siblingRounds.length > 0 && (
+      <section class="rounded-2xl border border-slate-800/90 bg-[#0f131d]/95 p-5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          {group.tournamentName} 其他轮次图池（{siblingRounds.length} 轮）
+        </h2>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {siblingRounds.map((r) => (
+            <a
+              href={`/mappools/${group.tournamentSlug}/${r.roundSlug}`}
+              class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/60 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-fuchsia-400/50 hover:text-fuchsia-300"
+            >
+              <span class="font-mono-num font-bold text-fuchsia-300">{r.roundShort}</span>
+              <span>{r.roundName}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</BaseLayout>

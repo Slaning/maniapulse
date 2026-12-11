@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SubmitHelper } from '../components/SubmitHelper';
+---
+
+<BaseLayout
+  title="投稿与提交赛事 — ManiaPulse"
+  description="赛事主办方提交新比赛公告、图池或投稿战报的入口页面。"
+>
+  <div class="mb-6">
+    <span class="font-mono-num text-xs font-semibold uppercase tracking-wider text-emerald-400">
+      Community Submission
+    </span>
+    <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+      提交赛事 / 战报投稿
+    </h1>
+    <p class="mt-1.5 text-sm text-slate-400">
+      如果你正在举办 osu!mania 4K / 7K 比赛，填写下方表单即可生成标准结构化数据，方便快速收录到本站赛事大厅。
+    </p>
+  </div>
+
+  <SubmitHelper client:load />
+</BaseLayout>

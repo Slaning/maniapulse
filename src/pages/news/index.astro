@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { NewsArchive } from '../../components/NewsArchive';
+import type { ArticleFeedItem } from '../../components/NewsFeed';
+import { tournaments } from '../../data/tournaments';
+
+const newsOnly = (await getCollection('news'))
+  .filter((entry) => entry.data.category === '新闻')
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const tournamentMap = new Map(tournaments.map((t) => [t.slug, t]));
+
+const items: ArticleFeedItem[] = newsOnly.map((entry) => {
+  const isWeekly = entry.data.newsType === '新闻周报';
+  const linked =
+    !isWeekly && entry.data.tournamentSlug
+      ? tournamentMap.get(entry.data.tournamentSlug)
+      : undefined;
+
+  return {
+    kind: 'article',
+    id: entry.id,
+    title: entry.data.title,
+    summary: entry.data.summary,
+    pubDate: entry.data.pubDate.toISOString().slice(0, 10),
+    category: '新闻',
+    newsType: entry.data.newsType ?? '其他',
+    keyMode: isWeekly ? undefined : entry.data.keyMode,
+    tournamentStatus: isWeekly ? undefined : (entry.data.tournamentStatus ?? linked?.status),
+    rankTier: isWeekly ? undefined : (entry.data.rankTier ?? linked?.rankTier),
+    author: entry.data.author,
+    readTime: entry.data.readTime,
+    tags: isWeekly ? ['新闻周报'] : entry.data.tags,
+  };
+});
+---
+
+<BaseLayout
+  title="新闻 — ManiaPulse"
+  description="osu!mania 赛事新闻周报、时事焦点与社区动态。"
+>
+  <div class="mb-6">
+    <span class="font-mono-num text-xs font-semibold uppercase tracking-wider text-sky-400">
+      News Channel
+    </span>
+    <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+      新闻
+    </h1>
+    <p class="mt-1.5 text-sm text-slate-400">
+      汇集 osu!mania 新闻周报、赛事时事焦点与其他新闻动态。
+    </p>
+  </div>
+
+  <NewsArchive client:load items={items} />
+</BaseLayout>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { MappoolIndex } from '../../components/MappoolIndex';
+import { mappoolGroups } from '../../data/mappools';
+---
+
+<BaseLayout
+  title="图池库 — ManiaPulse"
+  description="按「赛事 → 轮次」两级帖子结构浏览 osu!mania 4K / 7K 比赛图池与一键下载合包。"
+>
+  <div class="mb-6">
+    <span class="font-mono-num text-xs font-semibold uppercase tracking-wider text-fuchsia-400">
+      Mappool Archive · Tournament / Round
+    </span>
+    <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+      图池库
+    </h1>
+    <p class="mt-1.5 text-sm text-slate-400">
+      采用「赛事 → 轮次」两级帖子结构归档比赛图池，进入具体轮次帖即可查看每轮谱面详情并一键打包下载。
+    </p>
+  </div>
+
+  <MappoolIndex client:load groups={mappoolGroups} />
+</BaseLayout>

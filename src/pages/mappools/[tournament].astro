@@ -1,0 +1,152 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { KeyModeBadge } from '../../components/KeyModeBadge';
+import { mappoolGroups, type TournamentMappoolGroup } from '../../data/mappools';
+import { tournaments } from '../../data/tournaments';
+
+export function getStaticPaths() {
+  return mappoolGroups.map((group) => ({
+    params: { tournament: group.tournamentSlug },
+    props: { group },
+  }));
+}
+
+interface Props {
+  group: TournamentMappoolGroup;
+}
+
+const { group } = Astro.props;
+const hasTournamentDetailPage = tournaments.some((t) => t.slug === group.tournamentSlug);
+const readyCount = group.rounds.filter((r) => r.download.status === 'ready').length;
+---
+
+<BaseLayout
+  title={`${group.tournamentName} 图池轮次 — ManiaPulse`}
+  description={group.summary}
+>
+  <!-- Breadcrumb -->
+  <nav class="mb-5 flex items-center gap-2 text-xs text-slate-400" aria-label="面包屑">
+    <a href="/mappools" class="hover:text-sky-300">图池库</a>
+    <span class="text-slate-600">/</span>
+    <span class="text-slate-200">{group.tournamentName}</span>
+  </nav>
+
+  <!-- Level-1 Tournament Header -->
+  <section class="mania-lanes-bg rounded-2xl border border-slate-800/90 bg-gradient-to-br from-[#111726] to-[#0c101a] p-6 sm:p-7">
+    <div class="flex flex-wrap items-center gap-2">
+      <KeyModeBadge mode={group.keyMode} size="md" />
+      <span class="rounded bg-slate-800 px-2 py-0.5 font-mono-num text-xs text-slate-300">
+        {group.year}
+      </span>
+      <span class="rounded bg-slate-800/90 px-2 py-0.5 font-mono-num text-xs text-slate-300">
+        共 {group.rounds.length} 个轮次帖
+      </span>
+      {readyCount > 0 && (
+        <span class="rounded bg-emerald-500/12 px-2 py-0.5 font-mono-num text-xs font-medium text-emerald-300 ring-1 ring-emerald-400/25">
+          {readyCount} 轮可一键打包下载
+        </span>
+      )}
+    </div>
+
+    <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+      {group.tournamentName} 图池合集
+    </h1>
+    <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300">{group.summary}</p>
+
+    <div class="mt-5 flex flex-wrap gap-2.5">
+      {hasTournamentDetailPage && (
+        <a
+          href={`/tournaments/${group.tournamentSlug}`}
+          class="rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
+        >
+          查看所属赛事详情 →
+        </a>
+      )}
+      {group.sourceUrl && (
+        <a
+          href={group.sourceUrl}
+          target="_blank"
+          rel="noreferrer"
+          class="rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/50"
+        >
+          官方赛事原页 / 主表 ↗
+        </a>
+      )}
+      {group.driveFolderUrl && (
+        <a
+          href={group.driveFolderUrl}
+          target="_blank"
+          rel="noreferrer"
+          class="rounded-lg border border-emerald-400/35 bg-emerald-500/10 px-4 py-2 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/20"
+        >
+          Google Drive 赛事目录 ↗
+        </a>
+      )}
+    </div>
+  </section>
+
+  <!-- Level-2 Round Posts List -->
+  <section class="mt-7">
+    <h2 class="mb-4 text-lg font-bold text-white">轮次图池帖子列表</h2>
+
+    <div class="space-y-3.5">
+      {group.rounds.map((round) => (
+        <article class="rounded-2xl border border-slate-800/90 bg-[#101521]/95 p-5 transition hover:border-fuchsia-400/40 hover:bg-[#131a29]">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded bg-fuchsia-500/15 px-2.5 py-0.5 font-mono-num text-xs font-bold text-fuchsia-300 ring-1 ring-fuchsia-400/35">
+                  {round.roundShort}
+                </span>
+                <span class="font-mono-num text-xs text-slate-400">{round.publishedAt}</span>
+                <span class="text-slate-600">·</span>
+                <span class="rounded bg-slate-800/90 px-2 py-0.5 font-mono-num text-[11px] text-slate-300">
+                  {round.download.provider}
+                </span>
+                {round.download.fileSize && (
+                  <span class="font-mono-num text-xs text-emerald-300">
+                    {round.download.fileSize}
+                  </span>
+                )}
+                {round.maps.length > 0 && (
+                  <span class="font-mono-num text-xs text-sky-300">
+                    含 {round.maps.length} 张单图明细
+                  </span>
+                )}
+              </div>
+
+              <h3 class="mt-2 text-lg font-bold text-white">
+                <a
+                  href={`/mappools/${group.tournamentSlug}/${round.roundSlug}`}
+                  class="transition hover:text-sky-300"
+                >
+                  {group.tournamentName} · {round.roundName}图池
+                </a>
+              </h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-slate-400">{round.summary}</p>
+            </div>
+
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
+              {round.download.status === 'ready' && round.download.url && (
+                <a
+                  href={round.download.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="rounded-lg bg-emerald-400 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-300"
+                >
+                  ⬇ 一键下载合包
+                </a>
+              )}
+              <a
+                href={`/mappools/${group.tournamentSlug}/${round.roundSlug}`}
+                class="rounded-lg border border-sky-400/40 bg-sky-500/12 px-3.5 py-2 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20"
+              >
+                进入轮次帖 →
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
