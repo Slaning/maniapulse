@@ -146,16 +146,20 @@ export function MappoolRoundPost({ maps }: Props) {
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-400">
-                      {m.artist}
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-slate-400">
+                      <span>{m.artist}</span>
                       {m.difficulty && (
                         <>
-                          {' '}· <span className="text-slate-300">[{m.difficulty}]</span>
+                          <span className="text-slate-600">·</span>
+                          <span className="text-slate-300">{`[${m.difficulty}]`}</span>
                         </>
                       )}
                       {m.mapper && (
                         <>
-                          {' '}· 谱师: <span className="text-sky-300/90">{m.mapper}</span>
+                          <span className="text-slate-600">·</span>
+                          <span>
+                            谱师: <span className="text-sky-300/90">{m.mapper}</span>
+                          </span>
                         </>
                       )}
                     </p>

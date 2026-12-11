@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Calendar,
   Clock,
@@ -109,7 +109,7 @@ const accentBorder: Record<Tournament['accentColor'], string> = {
   emerald: 'border-l-emerald-400',
 };
 
-function formatLocalDeadline(iso: string): string {
+function formatDeadline(iso: string, useLocalTimezone: boolean): string {
   if (!iso.includes('T')) return iso;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -119,14 +119,20 @@ function formatLocalDeadline(iso: string): string {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
+    ...(useLocalTimezone ? {} : { timeZone: 'UTC' }),
   }).format(date);
 }
 
 export function NewsFeed({ items }: Props) {
+  const [mounted, setMounted] = useState(false);
   const [selectedMode, setSelectedMode] = useState<'ALL' | KeyMode>('ALL');
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | FeedCategory>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<'ALL' | TournamentStatus>('ALL');
   const [selectedRank, setSelectedRank] = useState<'ALL' | RankTier>('ALL');
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const hasActiveFilter =
     selectedMode !== 'ALL' ||
@@ -321,7 +327,7 @@ export function NewsFeed({ items }: Props) {
                     <div className="flex items-center gap-1.5 font-mono-num text-emerald-300">
                       <CalendarClock className="h-3.5 w-3.5 shrink-0 text-emerald-400/70" />
                       <span className="truncate">
-                        截止 {formatLocalDeadline(t.registrationDeadline)}
+                        截止 {formatDeadline(t.registrationDeadline, mounted)}
                       </span>
                     </div>
                   </div>

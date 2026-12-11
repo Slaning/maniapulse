@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   CalendarClock,
@@ -22,7 +22,7 @@ interface Props {
   tournaments: Tournament[];
 }
 
-function formatLocalDeadline(iso: string): string {
+function formatDeadline(iso: string, useLocalTimezone: boolean): string {
   if (!iso.includes('T')) return iso;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -32,6 +32,7 @@ function formatLocalDeadline(iso: string): string {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
+    ...(useLocalTimezone ? {} : { timeZone: 'UTC' }),
   }).format(date);
 }
 
@@ -43,10 +44,15 @@ const accentBorder: Record<Tournament['accentColor'], string> = {
 };
 
 export function TournamentBoard({ tournaments }: Props) {
+  const [mounted, setMounted] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'ALL' | TournamentStatus>('ALL');
   const [modeFilter, setModeFilter] = useState<'ALL' | KeyMode>('ALL');
   const [rankFilter, setRankFilter] = useState<'ALL' | RankTier>('ALL');
   const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -219,7 +225,7 @@ export function TournamentBoard({ tournaments }: Props) {
                       <CalendarClock className="h-3.5 w-3.5" /> 报名截止 (本地时间)
                     </dt>
                     <dd className="mt-0.5 font-mono-num font-medium text-emerald-300">
-                      {formatLocalDeadline(t.registrationDeadline)}
+                      {formatDeadline(t.registrationDeadline, mounted)}
                     </dd>
                   </div>
                   <div>
