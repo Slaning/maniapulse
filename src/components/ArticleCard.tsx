@@ -29,7 +29,7 @@ export function ArticleCard({ item, phase, archive }: Props) {
   return (
     <a
       href={articleHref}
-      className={`group block rounded-xl border border-slate-800/90 bg-[#101521]/90 ${archive ? 'p-5' : 'p-4'} transition duration-200 hover:-translate-y-0.5 hover:border-sky-400/40 hover:bg-[#131928]`}
+      className={`group block rounded-xl border border-slate-800/90 bg-surface/90 ${archive ? 'p-5' : 'p-4'} transition duration-200 hover:-translate-y-0.5 hover:border-sky-400/40 hover:bg-surface-hover`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -62,12 +62,12 @@ export function ArticleCard({ item, phase, archive }: Props) {
             </>
           )}
           <span className="inline-flex items-center gap-1 font-mono-num text-xs text-slate-400">
-            <Calendar className="h-3.5 w-3.5 text-slate-500" />
+            <Calendar className="h-3.5 w-3.5 text-slate-400" />
             {item.pubDate}
           </span>
         </div>
 
-        <span className="inline-flex items-center gap-1 text-xs text-slate-500 transition group-hover:text-sky-400">
+        <span className="inline-flex items-center gap-1 text-xs text-slate-400 transition group-hover:text-sky-400">
           阅读全文
           <ArrowUpRight className="h-3.5 w-3.5" />
         </span>
@@ -79,9 +79,9 @@ export function ArticleCard({ item, phase, archive }: Props) {
 
       <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-400">{item.summary}</p>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-2.5 text-xs text-slate-500">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-2.5 text-xs text-slate-400">
         {isWeekly ? (
-          <span className="text-[11px] text-slate-500">{item.author}</span>
+          <span className="text-[11px] text-slate-400">{item.author}</span>
         ) : (
           <div className="flex flex-wrap items-center gap-1.5">
             <Tag className="h-3.5 w-3.5 text-slate-600" />

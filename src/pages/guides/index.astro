@@ -25,7 +25,7 @@ const guides = (await getCollection('news'))
   </div>
 
   {guides.length === 0 ? (
-    <div class="rounded-xl border border-dashed border-slate-800 bg-[#0d111a] p-12 text-center text-sm text-slate-400">
+    <div class="rounded-xl border border-dashed border-slate-800 bg-bar p-12 text-center text-sm text-slate-400">
       暂无指南文章。
     </div>
   ) : (
@@ -33,7 +33,7 @@ const guides = (await getCollection('news'))
       {guides.map((entry) => (
         <a
           href={`/guides/${entry.id}`}
-          class="group flex flex-col justify-between rounded-2xl border border-slate-800/90 border-t-2 border-t-amber-400 bg-[#101521]/95 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-amber-400/50 hover:bg-[#131a29]"
+          class="group flex flex-col justify-between rounded-2xl border border-slate-800/90 border-t-2 border-t-amber-400 bg-surface/95 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-amber-400/50 hover:bg-surface-hover"
         >
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -46,7 +46,7 @@ const guides = (await getCollection('news'))
                   {entry.data.pubDate.toISOString().slice(0, 10)}
                 </span>
               </div>
-              <span class="text-xs text-slate-500 transition group-hover:text-amber-300">
+              <span class="text-xs text-slate-400 transition group-hover:text-amber-300">
                 阅读指南 →
               </span>
             </div>
@@ -57,7 +57,7 @@ const guides = (await getCollection('news'))
             <p class="mt-2 text-sm leading-relaxed text-slate-400">{entry.data.summary}</p>
           </div>
 
-          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-3 text-xs text-slate-500">
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-3 text-xs text-slate-400">
             <div class="flex flex-wrap gap-1.5">
               {entry.data.tags.slice(0, 4).map((tag) => (
                 <span class="rounded bg-slate-800/80 px-1.5 py-0.5 text-[11px] text-slate-400">

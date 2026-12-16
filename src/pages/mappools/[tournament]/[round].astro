@@ -50,7 +50,7 @@ const hasTournamentDetailPage = tournamentsBySlug.has(group.tournamentSlug);
 
   <article class="space-y-6">
     <!-- Post Header -->
-    <header class="rounded-2xl border border-slate-800/90 bg-[#101521]/95 p-6">
+    <header class="rounded-2xl border border-slate-800/90 bg-surface/95 p-6">
       <div class="flex flex-wrap items-center gap-2">
         <KeyModeBadge mode={group.keyMode} size="md" />
         <span class="rounded bg-fuchsia-500/15 px-2.5 py-0.5 font-mono-num text-xs font-bold text-fuchsia-300 ring-1 ring-fuchsia-400/35">
@@ -166,7 +166,7 @@ const hasTournamentDetailPage = tournamentsBySlug.has(group.tournamentSlug);
     {round.maps.length > 0 ? (
       <MappoolRoundPost client:load maps={round.maps} />
     ) : round.download.status === 'ready' && (
-      <section class="rounded-2xl border border-slate-800/90 bg-[#0f131d]/95 p-6 text-sm text-slate-300">
+      <section class="rounded-2xl border border-slate-800/90 bg-panel/95 p-6 text-sm text-slate-300">
         <h2 class="text-base font-bold text-white">图池合包说明</h2>
         <p class="mt-2 leading-relaxed text-slate-400">
           本轮图池已提供完整压缩包一键下载（点击上方绿色「一键打包下载」按钮即可获取全部 <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono-num text-xs text-sky-300">.osz</code> 谱面）。单曲列表明细待补充。
@@ -176,7 +176,7 @@ const hasTournamentDetailPage = tournamentsBySlug.has(group.tournamentSlug);
 
     <!-- Other Rounds in Same Tournament -->
     {siblingRounds.length > 0 && (
-      <section class="rounded-2xl border border-slate-800/90 bg-[#0f131d]/95 p-5">
+      <section class="rounded-2xl border border-slate-800/90 bg-panel/95 p-5">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
           {group.tournamentName} 其他轮次图池（{siblingRounds.length} 轮）
         </h2>

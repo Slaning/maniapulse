@@ -81,7 +81,7 @@ const newsCount = news.length;
       <div class="grid grid-cols-3 gap-2.5 lg:col-span-4 lg:grid-cols-1">
         <a
           href="/tournaments"
-          class="rounded-xl border border-emerald-400/20 bg-[#0b1019]/85 p-3.5 transition hover:border-emerald-400/50"
+          class="rounded-xl border border-emerald-400/20 bg-inset/85 p-3.5 transition hover:border-emerald-400/50"
         >
           <div class="text-[11px] font-medium text-emerald-300">选手报名中</div>
           <div class="mt-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
@@ -92,7 +92,7 @@ const newsCount = news.length;
 
         <a
           href="/mappools"
-          class="rounded-xl border border-fuchsia-400/20 bg-[#0b1019]/85 p-3.5 transition hover:border-fuchsia-400/50"
+          class="rounded-xl border border-fuchsia-400/20 bg-inset/85 p-3.5 transition hover:border-fuchsia-400/50"
         >
           <div class="text-[11px] font-medium text-fuchsia-300">最新赛事图池</div>
           <div class="mt-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
@@ -103,7 +103,7 @@ const newsCount = news.length;
 
         <a
           href="/news"
-          class="rounded-xl border border-sky-400/20 bg-[#0b1019]/85 p-3.5 transition hover:border-sky-400/50"
+          class="rounded-xl border border-sky-400/20 bg-inset/85 p-3.5 transition hover:border-sky-400/50"
         >
           <div class="text-[11px] font-medium text-sky-300">新闻专栏</div>
           <div class="mt-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
@@ -152,7 +152,7 @@ const newsCount = news.length;
             <a
               data-registration={JSON.stringify(scheduleOf(t))}
               href={`/tournaments/${t.slug}`}
-              class="block rounded-xl border border-slate-800/90 bg-[#101521]/90 p-3.5 transition hover:border-emerald-400/40 hover:bg-[#131a29]"
+              class="block rounded-xl border border-slate-800/90 bg-surface/90 p-3.5 transition hover:border-emerald-400/40 hover:bg-surface-hover"
             >
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5">
@@ -183,13 +183,13 @@ const newsCount = news.length;
             href="https://osu.ppy.sh/community/forums/55"
             target="_blank"
             rel="noreferrer"
-            class="group block rounded-xl border border-slate-800/90 bg-[#101521]/90 p-4 transition hover:border-sky-400/45 hover:bg-[#131a29]"
+            class="group block rounded-xl border border-slate-800/90 bg-surface/90 p-4 transition hover:border-sky-400/45 hover:bg-surface-hover"
           >
             <div class="flex items-center justify-between gap-2">
               <span class="font-semibold text-slate-100 transition group-hover:text-sky-300">
                 osu! 官方论坛
               </span>
-              <span class="text-xs text-slate-500 transition group-hover:text-sky-300">↗</span>
+              <span class="text-xs text-slate-400 transition group-hover:text-sky-300">↗</span>
             </div>
             <p class="mt-1 text-xs text-slate-400">
               官方 Tournaments 赛事版块，第一时间浏览全球新发布比赛原帖。
@@ -200,13 +200,13 @@ const newsCount = news.length;
             href="https://osumania-ladder.pages.dev/"
             target="_blank"
             rel="noreferrer"
-            class="group block rounded-xl border border-slate-800/90 bg-[#101521]/90 p-4 transition hover:border-fuchsia-400/45 hover:bg-[#131a29]"
+            class="group block rounded-xl border border-slate-800/90 bg-surface/90 p-4 transition hover:border-fuchsia-400/45 hover:bg-surface-hover"
           >
             <div class="flex items-center justify-between gap-2">
               <span class="font-semibold text-slate-100 transition group-hover:text-fuchsia-300">
                 shadiaojunshi的osu!mania难度天梯榜与比赛合包
               </span>
-              <span class="shrink-0 text-xs text-slate-500 transition group-hover:text-fuchsia-300">
+              <span class="shrink-0 text-xs text-slate-400 transition group-hover:text-fuchsia-300">
                 ↗
               </span>
             </div>
@@ -238,7 +238,7 @@ const newsCount = news.length;
         return (
           <a
             href={`/mappools/${group.tournamentSlug}`}
-            class="group rounded-2xl border border-slate-800/90 bg-[#101521]/90 p-5 transition hover:-translate-y-0.5 hover:border-fuchsia-400/40 hover:bg-[#131a29]"
+            class="group rounded-2xl border border-slate-800/90 bg-surface/90 p-5 transition hover:-translate-y-0.5 hover:border-fuchsia-400/40 hover:bg-surface-hover"
           >
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">

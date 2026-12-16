@@ -52,7 +52,7 @@ export function NewsFeed({ items, renderedAt }: { items: FeedItem[]; renderedAt:
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2.5 rounded-xl border border-slate-800/90 bg-[#0f131d]/95 p-3.5">
+      <div className="space-y-2.5 rounded-xl border border-slate-800/90 bg-panel/95 p-3.5">
         <FilterRow
           title="模式分类"
           color="sky"
@@ -85,7 +85,7 @@ export function NewsFeed({ items, renderedAt }: { items: FeedItem[]; renderedAt:
           value={rank}
           onChange={(rank) => setFilters({ ...filters, rank })}
         >
-          <div className="flex items-center gap-2 text-xs text-slate-500">
+          <div className="flex items-center gap-2 text-xs text-slate-400">
             <span className="font-mono-num">共 {results.length} 条</span>
             {Object.values(filters).some((v) => v !== 'ALL') && (
               <button
@@ -101,7 +101,7 @@ export function NewsFeed({ items, renderedAt }: { items: FeedItem[]; renderedAt:
         </FilterRow>
       </div>
       {results.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 bg-[#0d111a] p-10 text-center text-sm text-slate-400">
+        <div className="rounded-xl border border-dashed border-slate-800 bg-bar p-10 text-center text-sm text-slate-400">
           当前筛选组合下暂无内容，试试点击「重置」或切换其他条件。
         </div>
       ) : (

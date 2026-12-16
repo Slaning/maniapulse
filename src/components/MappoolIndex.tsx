@@ -38,7 +38,7 @@ export function MappoolIndex({ groups }: Props) {
   return (
     <div className="space-y-6">
       {/* Mode Filter + Search Bar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-800/90 bg-[#0f131d]/95 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-slate-800/90 bg-panel/95 p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-slate-400">模式筛选</span>
           {modes.map((mode) => (
@@ -59,16 +59,16 @@ export function MappoolIndex({ groups }: Props) {
 
         <div className="flex items-center gap-3">
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="搜索赛事名或轮次..."
-              className="w-full rounded-lg border border-slate-700/80 bg-[#090c13] py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-fuchsia-400/70"
+              className="w-full rounded-lg border border-slate-700/80 bg-well py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-fuchsia-400/70"
             />
           </div>
-          <span className="hidden shrink-0 font-mono-num text-xs text-slate-500 md:inline">
+          <span className="hidden shrink-0 font-mono-num text-xs text-slate-400 md:inline">
             {filtered.length} 场赛事 · {totalFilteredRounds} 轮
           </span>
         </div>
@@ -76,7 +76,7 @@ export function MappoolIndex({ groups }: Props) {
 
       {/* Level-1 Tournament Cards with Nested Level-2 Round Post Links */}
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 bg-[#0d111a] p-12 text-center text-sm text-slate-400">
+        <div className="rounded-xl border border-dashed border-slate-800 bg-bar p-12 text-center text-sm text-slate-400">
           没有找到匹配的赛事图池。
         </div>
       ) : (
@@ -88,10 +88,10 @@ export function MappoolIndex({ groups }: Props) {
             return (
               <section
                 key={group.tournamentSlug}
-                className="overflow-hidden rounded-2xl border border-slate-800/90 bg-[#101521]/95"
+                className="overflow-hidden rounded-2xl border border-slate-800/90 bg-surface/95"
               >
                 {/* Level 1 Header: Tournament */}
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800/80 bg-[#0d121d] p-5">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800/80 bg-bar p-5">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <KeyModeBadge mode={group.keyMode} size="md" />
@@ -117,7 +117,7 @@ export function MappoolIndex({ groups }: Props) {
                         {group.tournamentName}
                       </a>
                       {group.fullName !== group.tournamentName && (
-                        <span className="ml-2 text-xs font-normal text-slate-500">{group.fullName}</span>
+                        <span className="ml-2 text-xs font-normal text-slate-400">{group.fullName}</span>
                       )}
                     </h2>
                     <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
@@ -138,7 +138,7 @@ export function MappoolIndex({ groups }: Props) {
                   {group.rounds.map((round) => (
                     <div
                       key={round.roundSlug}
-                      className="flex items-center justify-between gap-3 border-b border-slate-800/60 p-3.5 transition hover:bg-[#131a29] md:odd:border-r"
+                      className="flex items-center justify-between gap-3 border-b border-slate-800/60 p-3.5 transition hover:bg-surface-hover md:odd:border-r"
                     >
                       <a
                         href={`/mappools/${group.tournamentSlug}/${round.roundSlug}`}
@@ -149,11 +149,11 @@ export function MappoolIndex({ groups }: Props) {
                             {round.roundShort}
                           </span>
                           <span className="inline-flex items-center gap-1 truncate text-sm font-semibold text-slate-100 transition group-hover:text-sky-300">
-                            <FileText className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                            <FileText className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                             <span className="truncate">{round.roundName}</span>
                           </span>
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 pl-[52px] font-mono-num text-[11px] text-slate-500">
+                        <div className="mt-1 flex flex-wrap items-center gap-2 pl-[52px] font-mono-num text-[11px] text-slate-400">
                           <span>{round.download.provider}</span>
                           {round.download.fileSize && (
                             <>

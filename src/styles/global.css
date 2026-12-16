@@ -1,20 +1,34 @@
 @import "tailwindcss";
 
+@theme {
+  /* Surface ramp — same values as before, now named so they can be tuned in one place. */
+  --color-canvas: #080a0f;
+  --color-bar: #0d111a;
+  --color-panel: #0f131d;
+  --color-surface: #101521;
+  --color-surface-hover: #131a29;
+  --color-inset: #0a0d14;
+  --color-well: #090c13;
+
+  --font-sans: "Inter Variable", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 @layer base {
   :root {
     color-scheme: dark;
   }
 
   html {
-    background-color: #080a0f;
+    background-color: var(--color-canvas);
     color: #e6edf7;
-    font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
 
   body {
     min-height: 100vh;
-    background-color: #080a0f;
+    background-color: var(--color-canvas);
     background-image:
       radial-gradient(ellipse 80% 45% at 50% -15%, rgba(56, 189, 248, 0.11), transparent 70%),
       radial-gradient(ellipse 55% 35% at 90% 10%, rgba(232, 121, 249, 0.08), transparent 65%);
@@ -27,7 +41,7 @@
 }
 
 .font-mono-num {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -110,7 +124,7 @@
 }
 
 .article-prose code {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 0.86em;
   background: rgba(148, 163, 184, 0.14);
   color: #7dd3fc;
@@ -143,4 +157,24 @@
 
 .article-prose tr:last-child td {
   border-bottom: none;
+}
+
+/* Keyboard focus ring. Deliberately unlayered so it wins over `outline-none` utilities. */
+:focus-visible {
+  outline: 2px solid rgba(56, 189, 248, 0.85);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -31,7 +31,7 @@ export function MatchTicker({ matches }: Props) {
             className={`rounded-xl border p-3.5 transition ${
               isLive
                 ? 'border-rose-500/40 bg-rose-500/[0.06]'
-                : 'border-slate-800/90 bg-[#101521]/90 hover:border-slate-700'
+                : 'border-slate-800/90 bg-surface/90 hover:border-slate-700'
             }`}
           >
             <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -51,7 +51,7 @@ export function MatchTicker({ matches }: Props) {
                   LIVE
                 </span>
               ) : isFinished ? (
-                <span className="shrink-0 text-slate-500">已完赛</span>
+                <span className="shrink-0 text-slate-400">已完赛</span>
               ) : (
                 <span className="shrink-0 font-mono-num text-sky-300">
                   {formatTime(m.scheduledAt)}
@@ -79,7 +79,7 @@ export function MatchTicker({ matches }: Props) {
                   {m.scoreA !== undefined && (
                     <span
                       className={`font-mono-num font-bold ${
-                        (m.scoreA ?? 0) >= (m.scoreB ?? 0) ? 'text-sky-300' : 'text-slate-500'
+                        (m.scoreA ?? 0) >= (m.scoreB ?? 0) ? 'text-sky-300' : 'text-slate-400'
                       }`}
                     >
                       {m.scoreA}
@@ -105,7 +105,7 @@ export function MatchTicker({ matches }: Props) {
                   {m.scoreB !== undefined && (
                     <span
                       className={`font-mono-num font-bold ${
-                        (m.scoreB ?? 0) >= (m.scoreA ?? 0) ? 'text-sky-300' : 'text-slate-500'
+                        (m.scoreB ?? 0) >= (m.scoreA ?? 0) ? 'text-sky-300' : 'text-slate-400'
                       }`}
                     >
                       {m.scoreB}
@@ -115,7 +115,7 @@ export function MatchTicker({ matches }: Props) {
               </div>
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between border-t border-slate-800/70 pt-2 text-[11px] text-slate-500">
+            <div className="mt-2.5 flex items-center justify-between border-t border-slate-800/70 pt-2 text-[11px] text-slate-400">
               <span>{m.round}</span>
               <div className="flex items-center gap-2">
                 {m.streamUrl && (

@@ -154,7 +154,7 @@ const linkedPoolMapsCount = linkedPoolGroup
   <section class="mt-7 grid gap-6 lg:grid-cols-12">
     <div class="space-y-6 lg:col-span-8">
       <!-- Highlights -->
-      <div class="rounded-2xl border border-slate-800/90 bg-[#101521]/95 p-6">
+      <div class="rounded-2xl border border-slate-800/90 bg-surface/95 p-6">
         <h2 class="text-base font-bold text-white">赛事看点与规则要点</h2>
         <ul class="mt-3.5 space-y-2.5 text-sm text-slate-300">
           {tournament.highlights.map((item) => (
@@ -167,7 +167,7 @@ const linkedPoolMapsCount = linkedPoolGroup
       </div>
 
       <!-- Related News -->
-      <div class="rounded-2xl border border-slate-800/90 bg-[#101521]/95 p-6">
+      <div class="rounded-2xl border border-slate-800/90 bg-surface/95 p-6">
         <h2 class="text-base font-bold text-white">相关新闻与战报</h2>
         {relatedNews.length === 0 ? (
           <p class="mt-3 text-sm text-slate-400">暂未关联相关战报或快讯文章。</p>
@@ -176,7 +176,7 @@ const linkedPoolMapsCount = linkedPoolGroup
             {relatedNews.map((entry) => (
               <a
                 href={`/news/${entry.id}`}
-                class="block rounded-xl border border-slate-800 bg-[#0b0f18] p-4 transition hover:border-sky-400/40"
+                class="block rounded-xl border border-slate-800 bg-inset p-4 transition hover:border-sky-400/40"
               >
                 <div class="flex items-center gap-2 text-xs text-slate-400">
                   <span class="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">
@@ -195,7 +195,7 @@ const linkedPoolMapsCount = linkedPoolGroup
 
     <!-- Specs Sidebar -->
     <aside class="lg:col-span-4">
-      <div class="rounded-2xl border border-slate-800/90 bg-[#101521]/95 p-5">
+      <div class="rounded-2xl border border-slate-800/90 bg-surface/95 p-5">
         <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">基础参数</h2>
         <dl class="mt-4 space-y-3.5 text-sm">
           <div class="flex justify-between gap-2 border-b border-slate-800/80 pb-2.5">

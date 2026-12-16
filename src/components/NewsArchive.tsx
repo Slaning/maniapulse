@@ -37,7 +37,7 @@ export function NewsArchive({ items, renderedAt }: Props) {
   return (
     <div className="space-y-5">
       {/* News-only Category Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-[#0f131d]/95 p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-panel/95 p-3.5">
         <div className="flex flex-wrap items-center gap-2">
           {subTypeTabs.map((tab) => (
             <button
@@ -55,12 +55,12 @@ export function NewsArchive({ items, renderedAt }: Props) {
             </button>
           ))}
         </div>
-        <span className="font-mono-num text-xs text-slate-500">共 {filtered.length} 篇</span>
+        <span className="font-mono-num text-xs text-slate-400">共 {filtered.length} 篇</span>
       </div>
 
       {/* News Cards */}
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 bg-[#0d111a] p-12 text-center text-sm text-slate-400">
+        <div className="rounded-xl border border-dashed border-slate-800 bg-bar p-12 text-center text-sm text-slate-400">
           当前「{activeType}」分类下暂无新闻。
         </div>
       ) : (

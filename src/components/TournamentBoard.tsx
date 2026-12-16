@@ -36,7 +36,7 @@ export function TournamentBoard({ tournaments, renderedAt }: Props) {
   return (
     <div className="space-y-6">
       {/* Control Bar */}
-      <div className="space-y-3 rounded-2xl border border-slate-800/90 bg-[#0f131d]/95 p-4">
+      <div className="space-y-3 rounded-2xl border border-slate-800/90 bg-panel/95 p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           {/* Status Tabs */}
           <div className="flex flex-wrap items-center gap-1.5">
@@ -63,13 +63,13 @@ export function TournamentBoard({ tournaments, renderedAt }: Props) {
 
           {/* Search Input */}
           <div className="relative w-full md:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="搜索赛事名、主办方、段位..."
-              className="w-full rounded-lg border border-slate-700/80 bg-[#090c13] py-1.5 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-sky-400/70"
+              className="w-full rounded-lg border border-slate-700/80 bg-well py-1.5 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-sky-400/70"
             />
           </div>
         </div>
@@ -77,7 +77,7 @@ export function TournamentBoard({ tournaments, renderedAt }: Props) {
         {/* Secondary Filters: KeyMode & RankTier */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs text-slate-500">模式分类:</span>
+            <span className="mr-1 text-xs text-slate-400">模式分类:</span>
             {modes.map((mode) => (
               <button
                 key={mode}
@@ -96,7 +96,7 @@ export function TournamentBoard({ tournaments, renderedAt }: Props) {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs text-slate-500">排名区间:</span>
+            <span className="mr-1 text-xs text-slate-400">排名区间:</span>
             {ranks.map((rk) => (
               <button
                 key={rk}
@@ -118,7 +118,7 @@ export function TournamentBoard({ tournaments, renderedAt }: Props) {
 
       {/* Cards Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-800 bg-[#0d111a] p-12 text-center text-sm text-slate-400">
+        <div className="rounded-2xl border border-dashed border-slate-800 bg-bar p-12 text-center text-sm text-slate-400">
           没有找到匹配的赛事，请放宽筛选条件或清空搜索词。
         </div>
       ) : (

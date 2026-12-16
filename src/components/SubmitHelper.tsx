@@ -6,7 +6,7 @@ import { tournamentErrors } from '../lib/validation';
 import { useClock } from './useClock';
 
 const inputStyle =
-  'w-full rounded-lg border border-slate-700 bg-[#090c13] px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400';
+  'w-full rounded-lg border border-slate-700 bg-well px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400';
 const initial = {
   name: '',
   shortName: '',
@@ -120,7 +120,7 @@ export function SubmitHelper({ renderedAt }: { renderedAt: number }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <section className="min-w-0 space-y-4 rounded-2xl border border-slate-800/90 bg-[#101521]/95 p-6">
+      <section className="min-w-0 space-y-4 rounded-2xl border border-slate-800/90 bg-surface/95 p-6">
         <h2 className="flex items-center gap-2 text-base font-bold text-white">
           <Send className="h-4 w-4 text-sky-400" />
           填写赛事基础信息
@@ -146,7 +146,7 @@ export function SubmitHelper({ renderedAt }: { renderedAt: number }) {
         {field('summary', '赛事简介', 'textarea')}
         {field('highlights', '赛事看点（选填，每行一条）', 'textarea')}
       </section>
-      <section className="min-w-0 space-y-4 rounded-2xl border border-slate-800/90 bg-[#0c1018] p-6">
+      <section className="min-w-0 space-y-4 rounded-2xl border border-slate-800/90 bg-panel p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-bold text-white">实时生成结构化投稿数据</h2>
           <button
@@ -167,7 +167,7 @@ export function SubmitHelper({ renderedAt }: { renderedAt: number }) {
           ))}
           {notice}
         </div>
-        <pre className="overflow-auto rounded-xl border border-slate-800 bg-[#07090e] p-4 font-mono-num text-xs leading-relaxed text-sky-200">
+        <pre className="overflow-auto rounded-xl border border-slate-800 bg-well p-4 font-mono-num text-xs leading-relaxed text-sky-200">
           <code>{json}</code>
         </pre>
         <p className="text-xs text-slate-400">

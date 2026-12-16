@@ -67,7 +67,7 @@ export function MappoolRoundPost({ maps }: Props) {
   return (
     <div className="space-y-4">
       {/* Slot Category Filter Bar */}
-      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800/90 bg-[#0f131d]/95 p-3">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800/90 bg-panel/95 p-3">
         <button
           type="button"
           onClick={() => setCategoryFilter('ALL')}
@@ -113,7 +113,7 @@ export function MappoolRoundPost({ maps }: Props) {
           return (
             <div
               key={`${m.slot}-${m.beatmapId}-${m.title}`}
-              className="group relative overflow-hidden rounded-xl border border-slate-800/90 bg-[#101521]/95 p-4 transition hover:border-slate-700 hover:bg-[#131a29]"
+              className="group relative overflow-hidden rounded-xl border border-slate-800/90 bg-surface/95 p-4 transition hover:border-slate-700 hover:bg-surface-hover"
             >
               <div className={`absolute bottom-0 left-0 top-0 w-1 ${style.bar}`} />
 
@@ -177,19 +177,19 @@ export function MappoolRoundPost({ maps }: Props) {
                     )}
                     {m.bpm !== undefined && (
                       <div className="flex items-center gap-1 text-slate-300" title="BPM">
-                        <Gauge className="h-3.5 w-3.5 text-slate-500" />
+                        <Gauge className="h-3.5 w-3.5 text-slate-400" />
                         <span>{m.bpm} BPM</span>
                       </div>
                     )}
                     {m.length && (
                       <div className="flex items-center gap-1 text-slate-300" title="时长">
-                        <Clock3 className="h-3.5 w-3.5 text-slate-500" />
+                        <Clock3 className="h-3.5 w-3.5 text-slate-400" />
                         <span>{m.length}</span>
                       </div>
                     )}
                     {m.beatmapId > 0 && (
                       <span className="inline-flex items-center gap-1 rounded bg-slate-900/90 px-2 py-1 text-[11px] text-slate-400 ring-1 ring-slate-800">
-                        <Hash className="h-3 w-3 text-slate-500" />
+                        <Hash className="h-3 w-3 text-slate-400" />
                         {m.beatmapId}
                       </span>
                     )}

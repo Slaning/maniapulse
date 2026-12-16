@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import { formatDeadline, phaseAt, scheduleOf } from '../lib/schedule';
 import { tournaments } from '../data/tournaments';
 
@@ -12,6 +14,10 @@ const {
   title = 'ManiaPulse — osu!mania 赛事资讯与导航',
   description = '专注 osu!mania 4K / 7K 的赛事新闻、报名日历、赛程追踪与图池展示平台。',
 } = Astro.props;
+
+// Share cards need an absolute image URL; update this if the site moves to a custom domain.
+const SITE_ORIGIN = 'https://maniapulse.pages.dev';
+const ogImage = new URL('/og.png', SITE_ORIGIN).href;
 
 const pathname = Astro.url.pathname;
 
@@ -39,16 +45,22 @@ const isActive = (href: string) =>
     <meta property="og:site_name" content="ManiaPulse" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ManiaPulse — osu!mania 赛事资讯与导航" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content="#38bdf8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
   </head>
   <body class="antialiased selection:bg-sky-400/30">
     <!-- Top Live / Registration Alert Ticker -->
-    <div class="border-b border-slate-800/80 bg-[#0d111a]/95 text-xs text-slate-300">
+    <div class="border-b border-slate-800/80 bg-bar/95 text-xs text-slate-300">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6">
         <div class="flex items-center gap-2.5 overflow-hidden">
           {openEvents.map((featuredOpen, index) => (
@@ -63,7 +75,7 @@ const isActive = (href: string) =>
                 报名中
               </span>
               <span class="font-medium text-sky-400">{featuredOpen.shortName}</span>
-              <span class="text-slate-500">·</span>
+              <span class="text-slate-400">·</span>
               <span class="text-slate-200 group-hover:text-sky-300">
                 <span class="hidden sm:inline">{featuredOpen.rankRange} · </span>截止 {formatDeadline(featuredOpen.registrationDeadline)} 北京时间
               </span>
@@ -80,10 +92,10 @@ const isActive = (href: string) =>
     </div>
 
     <!-- Main Sticky Navbar -->
-    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#080a0f]/85 backdrop-blur-md">
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-canvas/85 backdrop-blur-md">
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <a href="/" class="group flex items-center gap-3">
-          <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-sky-400/30 bg-[#101522] shadow-[0_0_20px_rgba(56,189,248,0.12)] transition group-hover:border-sky-400/60">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-sky-400/30 bg-surface shadow-[0_0_20px_rgba(56,189,248,0.12)] transition group-hover:border-sky-400/60">
             <div class="flex items-end gap-[3px]">
               <span class="h-3 w-[3.5px] rounded-full bg-sky-400"></span>
               <span class="h-5 w-[3.5px] rounded-full bg-fuchsia-400"></span>
@@ -159,7 +171,7 @@ const isActive = (href: string) =>
     </main>
 
     <!-- Footer -->
-    <footer class="mt-14 border-t border-slate-800/80 bg-[#0b0e16]">
+    <footer class="mt-14 border-t border-slate-800/80 bg-bar">
       <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-2">
         <div>
           <div class="flex items-center gap-2">
@@ -188,7 +200,7 @@ const isActive = (href: string) =>
           </ul>
         </div>
       </div>
-      <div class="border-t border-slate-800/70 py-4 text-center text-[11px] text-slate-500">
+      <div class="border-t border-slate-800/70 py-4 text-center text-[11px] text-slate-400">
         ManiaPulse · osu!mania模式社区赛事报道新闻网站 · 非 osu! 官方站点
       </div>
     </footer>
