@@ -24,7 +24,7 @@ const hoverText = accent === 'amber' ? 'group-hover:text-amber-300' : 'group-hov
     {prev ? (
       <a
         href={prev.href}
-        class="group rounded-xl border border-slate-800/90 bg-surface/95 p-4 transition hover:border-slate-700 hover:bg-surface-hover"
+        class="glass group p-4 transition hover:border-slate-700"
       >
         <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t(locale, 'article.prev')}</div>
         <div class={`mt-1.5 text-sm font-semibold leading-snug text-slate-100 transition ${hoverText}`}>
@@ -39,7 +39,7 @@ const hoverText = accent === 'amber' ? 'group-hover:text-amber-300' : 'group-hov
     {next && (
       <a
         href={next.href}
-        class="group rounded-xl border border-slate-800/90 bg-surface/95 p-4 transition hover:border-slate-700 hover:bg-surface-hover sm:text-right"
+        class="glass group p-4 transition hover:border-slate-700 sm:text-right"
       >
         <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t(locale, 'article.next')}</div>
         <div class={`mt-1.5 text-sm font-semibold leading-snug text-slate-100 transition ${hoverText}`}>

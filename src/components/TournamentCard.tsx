@@ -35,7 +35,7 @@ export function TournamentCard({ t: card, phase, board, locale }: Props) {
   const detailHref = localePath(locale, `/tournaments/${card.slug}`);
   return board ? (
     <article
-      className={`flex flex-col justify-between rounded-2xl border border-slate-800/90 border-t-2 ${boardBorder[card.accentColor]} bg-surface/95 p-5 transition hover:border-slate-700`}
+      className={`glass flex flex-col justify-between border-t-2 ${boardBorder[card.accentColor]} p-5 transition hover:border-slate-700`}
     >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -103,7 +103,7 @@ export function TournamentCard({ t: card, phase, board, locale }: Props) {
     </article>
   ) : (
     <article
-      className={`rounded-xl border border-slate-800/90 border-l-2 ${accentBorder[card.accentColor]} bg-surface/95 p-4 transition duration-200 hover:border-slate-700 hover:bg-surface-hover`}
+      className={`glass border-l-2 ${accentBorder[card.accentColor]} p-4 transition duration-200 hover:border-slate-700`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">

@@ -45,7 +45,7 @@ export function NewsArchive({ items, renderedAt, locale }: Props) {
   return (
     <div className="space-y-5">
       {/* News-only Category Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-panel/95 p-3.5">
+      <div className="glass flex flex-wrap items-center justify-between gap-3 p-3.5">
         <div className="flex flex-wrap items-center gap-2">
           {subTypeTabs.map((tab) => (
             <button

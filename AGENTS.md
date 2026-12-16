@@ -165,6 +165,15 @@ osumania-news/
 - **语言切换与 SEO**：`src/components/LangSwitch.astro`（右上角下拉，中文 / English）；`BaseLayout` 输出 `<html lang>`、`data-locale`、`og:locale`、全部 `hreflang` + `x-default`。404 没有对应语言页面，用 `switchPathname` 指向对方首页。
 - **新增内容时的英文维护**：新赛事 → 在 `src/i18n/en/tournaments.ts` 补一条；新图池 → 视需要补 `mappoolEn`；新文章 → 同步加 `src/content/news/en/` 同名文件（不加则英文站回退显示中文）。
 
+### 4.5 视觉主题与液态玻璃（`src/styles/global.css`、`src/layouts/BaseLayout.astro`）
+
+- **两套主题，全部写在 `global.css`**：`html[data-theme="night"]`（默认；配色 A：深靛蓝底 + 蓝紫主色 `#7c9cff` + 琥珀点缀 `#ffb86b`）与 `html[data-theme="day"]`（配色 B 的浅底版：`#f2f7fb` 底 + 青色主色 `#0e7490` + 粉紫点缀）。主题通过**覆盖 Tailwind v4 的 `--color-*` 变量**（`slate / sky / fuchsia / amber / emerald / rose / indigo / purple / white / black` 及语义 surface 变量）实现，组件里原有的 `text-slate-400`、`bg-sky-500` 等工具类会自动跟随主题。**新增 UI 直接沿用这些工具类，不要写死 hex**。
+- **浅色主题的"反相"约定**：`day` 下 `--color-white` 变成深墨色（`#0c1b2a`），`--color-slate-950` 变成白色。所以 `text-white` 用在标题上是反相后的深色字，`bg-sky-500 text-slate-950` 这类按钮是"主色底 + 白字"。新组件沿用这两条即可。
+- **切换按钮**：`BaseLayout` 右上角 `[data-theme-toggle]`（月亮/太阳内联 SVG，当前模式的图标可见）；选择存 `localStorage['maniapulse-theme']`，`<head>` 内联脚本在首屏绘制前应用避免闪烁；`<meta name="theme-color">` 随主题更新。默认夜间。
+- **液态玻璃 `.glass`**：卡片、面板、导航、页脚统一用 `class="glass"`（整宽条用 `glass glass-bar`），不要再叠加 `bg-surface/95`、`border-slate-800/90` 等不透明底/边框。`.glass` 是**未分层 CSS**，优先级高于工具类，提供：半透明底 + `backdrop-filter: blur(24px) saturate(180%)` + 高光渐变边（`::before` 缓慢流光）+ 鼠标跟随光斑（`::after`，`--mx/--my` 由 `BaseLayout` 委托监听）+ 悬停水滴形变。
+- **极光背景 `.aurora`**：`BaseLayout` 里 4 团缓慢漂移的光斑（`z-index: -1`，固定在内容之下），玻璃靠它产生模糊层次；颜色由 `--blob-1..4` / `--blob-o` 按主题切换。
+- **降级与无障碍**：不支持 `backdrop-filter` 时退化为半透明面板；`prefers-reduced-motion: reduce` 时关闭漂移、流光与形变。改主题色后请目测浅色/夜间两套的对比度（小字、表格、按钮）。
+
 ---
 
 ## 5. 产品规范与硬性红线（用户明确要求，严禁破坏）

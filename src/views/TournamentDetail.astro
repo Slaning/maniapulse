@@ -132,7 +132,7 @@ const poolLabel = linkedPoolGroup
   <!-- Header Banner -->
   <section
     class:list={[
-      'mania-lanes-bg relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-br p-6 sm:p-8',
+      'glass relative overflow-hidden p-6 sm:p-8',
       heroGradient,
     ]}
   >
@@ -193,7 +193,7 @@ const poolLabel = linkedPoolGroup
   </section>
 
   <!-- Schedule Stage Bar -->
-  <section class="mt-5 rounded-2xl border border-slate-800/90 bg-surface/95 p-5">
+  <section class="glass mt-5 p-5">
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">
         {t(locale, 'tournament.scheduleTitle')}
@@ -207,7 +207,7 @@ const poolLabel = linkedPoolGroup
   <section class="mt-7 grid gap-6 lg:grid-cols-12">
     <div class="space-y-6 lg:col-span-8">
       <!-- Highlights -->
-      <div class="rounded-2xl border border-slate-800/90 bg-surface/95 p-6">
+      <div class="glass p-6">
         <h2 class="text-base font-bold text-white">{t(locale, 'tournament.highlights')}</h2>
         <ol class="mt-4 grid gap-2.5 sm:grid-cols-2">
           {tournament.highlights.map((item, index) => (
@@ -222,7 +222,7 @@ const poolLabel = linkedPoolGroup
       </div>
 
       <!-- Related News -->
-      <div class="rounded-2xl border border-slate-800/90 bg-surface/95 p-6">
+      <div class="glass p-6">
         <h2 class="text-base font-bold text-white">{t(locale, 'tournament.relatedNews')}</h2>
         {relatedNews.length === 0 ? (
           <p class="mt-3 text-sm text-slate-400">{t(locale, 'tournament.noRelatedNews')}</p>
@@ -252,7 +252,7 @@ const poolLabel = linkedPoolGroup
 
     <!-- Specs Sidebar -->
     <aside class="lg:col-span-4">
-      <div class="rounded-2xl border border-slate-800/90 bg-surface/95 p-5">
+      <div class="glass p-5">
         <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">
           {t(locale, 'tournament.specs')}
         </h2>

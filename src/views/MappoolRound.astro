@@ -48,7 +48,7 @@ const downloadReady = round.download.status === 'ready' && Boolean(round.downloa
 
   <article class="space-y-6">
     <!-- Post Header -->
-    <header class="rounded-2xl border border-slate-800/90 bg-surface/95 p-6">
+    <header class="glass p-6">
       <div class="flex flex-wrap items-center gap-2">
         <KeyModeBadge mode={group.keyMode} size="md" locale={locale} />
         <span class="rounded bg-fuchsia-500/15 px-2.5 py-0.5 font-mono-num text-xs font-bold text-fuchsia-300 ring-1 ring-fuchsia-400/35">
@@ -171,7 +171,7 @@ const downloadReady = round.download.status === 'ready' && Boolean(round.downloa
     {round.maps.length > 0 ? (
       <MappoolRoundPost client:load maps={round.maps} locale={locale} />
     ) : downloadReady && (
-      <section class="rounded-2xl border border-slate-800/90 bg-panel/95 p-6 text-sm text-slate-300">
+      <section class="glass p-6 text-sm text-slate-300">
         <h2 class="text-base font-bold text-white">{t(locale, 'mappool.packNoteTitle')}</h2>
         <p class="mt-2 leading-relaxed text-slate-400">
           {t(locale, 'mappool.packNote')}
@@ -181,7 +181,7 @@ const downloadReady = round.download.status === 'ready' && Boolean(round.downloa
 
     <!-- Other Rounds in Same Tournament -->
     {siblingRounds.length > 0 && (
-      <section class="rounded-2xl border border-slate-800/90 bg-panel/95 p-5">
+      <section class="glass p-5">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
           {tf(locale, 'mappool.otherRounds', {
             name: group.tournamentName,

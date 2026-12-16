@@ -13,7 +13,7 @@ const { items, locale } = Astro.props;
 {items.length > 0 && (
   <nav
     aria-label={t(locale, 'article.tocLabel')}
-    class="rounded-2xl border border-slate-800/90 bg-panel/95 p-4"
+    class="glass p-4"
   >
     <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">{t(locale, 'article.toc')}</h2>
     <ul class="mt-3 space-y-1.5 text-xs">

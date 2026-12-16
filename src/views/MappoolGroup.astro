@@ -32,7 +32,7 @@ const readyCount = group.rounds.filter((r) => r.download.status === 'ready').len
   </nav>
 
   <!-- Level-1 Tournament Header -->
-  <section class="mania-lanes-bg rounded-2xl border border-slate-800/90 bg-gradient-to-br from-[#111726] to-[#0c101a] p-6 sm:p-7">
+  <section class="glass p-6 sm:p-7">
     <div class="flex flex-wrap items-center gap-2">
       <KeyModeBadge mode={group.keyMode} size="md" locale={locale} />
       <span class="rounded bg-slate-800 px-2 py-0.5 font-mono-num text-xs text-slate-300">
@@ -91,7 +91,7 @@ const readyCount = group.rounds.filter((r) => r.download.status === 'ready').len
 
     <div class="space-y-3.5">
       {group.rounds.map((round) => (
-        <article class="rounded-2xl border border-slate-800/90 bg-surface/95 p-5 transition hover:border-fuchsia-400/40 hover:bg-surface-hover">
+        <article class="glass p-5 transition hover:border-fuchsia-400/40">
           <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">

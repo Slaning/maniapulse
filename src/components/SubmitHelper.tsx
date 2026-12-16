@@ -134,7 +134,7 @@ export function SubmitHelper({ renderedAt, locale }: { renderedAt: number; local
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <section className="min-w-0 space-y-4 rounded-2xl border border-slate-800/90 bg-surface/95 p-6">
+      <section className="glass min-w-0 space-y-4 p-6">
         <h2 className="flex items-center gap-2 text-base font-bold text-white">
           <Send className="h-4 w-4 text-sky-400" />
           {t(locale, 'submit.formTitle')}
@@ -170,7 +170,7 @@ export function SubmitHelper({ renderedAt, locale }: { renderedAt: number; local
         {field('summary', t(locale, 'submit.field.summary'), 'textarea')}
         {field('highlights', t(locale, 'submit.field.highlights'), 'textarea')}
       </section>
-      <section className="min-w-0 space-y-4 rounded-2xl border border-slate-800/90 bg-panel p-6">
+      <section className="glass min-w-0 space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-bold text-white">{t(locale, 'submit.outputTitle')}</h2>
           <button

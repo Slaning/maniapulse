@@ -57,7 +57,7 @@ export function NewsFeed({ items, renderedAt, locale }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2.5 rounded-xl border border-slate-800/90 bg-panel/95 p-3.5">
+      <div className="glass space-y-2.5 p-3.5">
         <FilterRow
           title={t(locale, 'filter.mode')}
           color="sky"

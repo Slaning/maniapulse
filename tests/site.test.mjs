@@ -128,6 +128,17 @@ test('英文页站内链接留在 /en，中文页只经语言入口指向英文�
   }
 });
 
+test('每页都有夜间/白天主题、切换按钮与液态玻璃', () => {
+  for (const file of pages) {
+    const html = read(file);
+    assert.match(html, /<html[^>]*data-theme="night"/, file);
+    assert.match(html, /data-theme-toggle/, file);
+    assert.match(html, /maniapulse-theme/, file);
+    assert.match(html, /class="aurora"/, file);
+    assert.match(html, /class="[^"]*\bglass\b/, file);
+  }
+});
+
 test('英文页保持与中文页一致的结构约束', () => {
   const home = read('en/index.html');
   const news = read('en/news/index.html');

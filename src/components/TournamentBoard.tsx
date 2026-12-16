@@ -40,7 +40,7 @@ export function TournamentBoard({ tournaments, renderedAt, locale }: Props) {
   return (
     <div className="space-y-6">
       {/* Control Bar */}
-      <div className="space-y-3 rounded-2xl border border-slate-800/90 bg-panel/95 p-4">
+      <div className="glass space-y-3 p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           {/* Status Tabs */}
           <div className="flex flex-wrap items-center gap-1.5">

@@ -34,7 +34,7 @@ export function ArticleCard({ item, phase, archive, locale }: Props) {
   return (
     <a
       href={articleHref}
-      className={`group block rounded-xl border border-slate-800/90 bg-surface/90 ${archive ? 'p-5' : 'p-4'} transition duration-200 hover:-translate-y-0.5 hover:border-sky-400/40 hover:bg-surface-hover`}
+      className={`glass group block ${archive ? 'p-5' : 'p-4'} transition duration-200 hover:-translate-y-0.5 hover:border-sky-400/40`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">

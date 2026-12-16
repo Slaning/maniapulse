@@ -43,7 +43,7 @@ export function MappoolIndex({ groups, locale }: Props) {
   return (
     <div className="space-y-6">
       {/* Mode Filter + Search Bar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-800/90 bg-panel/95 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="glass flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-slate-400">{t(locale, 'mappool.modeFilter')}</span>
           {modes.map((mode) => (
@@ -97,7 +97,7 @@ export function MappoolIndex({ groups, locale }: Props) {
             return (
               <section
                 key={group.tournamentSlug}
-                className="overflow-hidden rounded-2xl border border-slate-800/90 bg-surface/95"
+                className="glass overflow-hidden"
               >
                 {/* Level 1 Header: Tournament */}
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800/80 bg-bar p-5">

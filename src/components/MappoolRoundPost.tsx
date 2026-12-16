@@ -140,7 +140,7 @@ export function MappoolRoundPost({ maps, locale }: Props) {
   return (
     <div className="space-y-4">
       {/* Round Overview */}
-      <div className="rounded-xl border border-slate-800/90 bg-panel/95 p-4">
+      <div className="glass p-4">
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           <div className="rounded-lg border border-slate-800/80 bg-inset px-3 py-2.5">
             <div className="text-[11px] text-slate-400">{t(locale, 'round.maps')}</div>
@@ -187,7 +187,7 @@ export function MappoolRoundPost({ maps, locale }: Props) {
       </div>
 
       {/* Slot Category Filter Bar */}
-      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800/90 bg-panel/95 p-3">
+      <div className="glass flex flex-wrap items-center gap-1.5 p-3">
         <button
           type="button"
           onClick={() => setCategoryFilter('ALL')}
@@ -234,7 +234,7 @@ export function MappoolRoundPost({ maps, locale }: Props) {
           return (
             <div
               key={`${m.slot}-${m.beatmapId}-${m.title}`}
-              className="group relative overflow-hidden rounded-xl border border-slate-800/90 bg-surface/95 p-4 transition hover:border-slate-700 hover:bg-surface-hover"
+              className="glass group relative overflow-hidden p-4 transition hover:border-slate-700"
             >
               <div className={`absolute bottom-0 left-0 top-0 w-1 ${style.bar}`} />
 

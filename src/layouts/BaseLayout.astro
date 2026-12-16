@@ -47,10 +47,19 @@ const absolute = (target: string) => new URL(target, SITE_ORIGIN).href;
 ---
 
 <!doctype html>
-<html lang={localeMeta[locale].htmlLang} data-locale={locale}>
+<html lang={localeMeta[locale].htmlLang} data-locale={locale} data-theme="night">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline>
+      // Apply the saved theme before first paint so there is no flash of the other mode.
+      try {
+        var savedTheme = localStorage.getItem('maniapulse-theme');
+        if (savedTheme === 'day' || savedTheme === 'night') {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch (error) {}
+    </script>
     <meta name="description" content={pageDescription} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ManiaPulse" />
@@ -66,7 +75,7 @@ const absolute = (target: string) => new URL(target, SITE_ORIGIN).href;
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={pageDescription} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="theme-color" content="#38bdf8" />
+    <meta name="theme-color" content="#070a1c" />
     {locales.map((code) => (
       <link
         rel="alternate"
@@ -79,6 +88,8 @@ const absolute = (target: string) => new URL(target, SITE_ORIGIN).href;
     <title>{pageTitle}</title>
   </head>
   <body class="antialiased selection:bg-sky-400/30">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
     <!-- Top Live / Registration Alert Ticker -->
     <div class="border-b border-slate-800/80 bg-bar/95 text-xs text-slate-300">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6">
@@ -116,7 +127,7 @@ const absolute = (target: string) => new URL(target, SITE_ORIGIN).href;
     </div>
 
     <!-- Main Sticky Navbar -->
-    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-canvas/85 backdrop-blur-md">
+    <header class="glass glass-bar sticky top-0 z-40 border-b border-slate-800/80">
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <a href={localePath(locale, '/')} class="group flex items-center gap-3">
           <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-sky-400/30 bg-surface shadow-[0_0_20px_rgba(56,189,248,0.12)] transition group-hover:border-sky-400/60">
@@ -159,6 +170,46 @@ const absolute = (target: string) => new URL(target, SITE_ORIGIN).href;
 
         <!-- Right CTA -->
         <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-theme-toggle
+            aria-label={t(locale, 'theme.toggle')}
+            title={t(locale, 'theme.toggle')}
+            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-900/70 text-slate-300 transition hover:border-sky-400/50 hover:text-white"
+          >
+            <svg
+              data-theme-icon="sun"
+              xmlns="http://www.w3.org/2000/svg"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+              ></path>
+            </svg>
+            <svg
+              data-theme-icon="moon"
+              xmlns="http://www.w3.org/2000/svg"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
           <LangSwitch locale={locale} pathname={alternatePath} />
           <a
             href={localePath(locale, '/submit')}
@@ -196,7 +247,7 @@ const absolute = (target: string) => new URL(target, SITE_ORIGIN).href;
     </main>
 
     <!-- Footer -->
-    <footer class="mt-14 border-t border-slate-800/80 bg-bar">
+    <footer class="glass glass-bar mt-14 border-t border-slate-800/80">
       <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-2">
         <div>
           <div class="flex items-center gap-2">
@@ -237,6 +288,33 @@ const absolute = (target: string) => new URL(target, SITE_ORIGIN).href;
       import type { Locale } from '../i18n';
 
       const locale = (document.documentElement.dataset.locale ?? 'zh') as Locale;
+
+      // Theme: night (palette A) <-> day (palette B). Saved choice is applied in <head>.
+      const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      function syncThemeMeta() {
+        const day = document.documentElement.dataset.theme === 'day';
+        themeMeta?.setAttribute('content', day ? '#f2f7fb' : '#070a1c');
+      }
+      syncThemeMeta();
+      themeToggle?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'day' ? 'night' : 'day';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('maniapulse-theme', next);
+        } catch (error) {}
+        syncThemeMeta();
+      });
+
+      // Liquid glass: pointer-following specular highlight, delegated so React re-renders inherit it.
+      document.addEventListener('pointermove', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const panel = target?.closest<HTMLElement>('.glass');
+        if (!panel) return;
+        const rect = panel.getBoundingClientRect();
+        panel.style.setProperty('--mx', (((event.clientX - rect.left) / rect.width) * 100).toFixed(1) + '%');
+        panel.style.setProperty('--my', (((event.clientY - rect.top) / rect.height) * 100).toFixed(1) + '%');
+      });
 
       // Static Astro sections stay current without hydrating a site-wide React island.
       const notices = document.querySelectorAll<HTMLElement>('[data-announcement]');
