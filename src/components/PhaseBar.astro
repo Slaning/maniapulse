@@ -1,21 +1,26 @@
 ---
 import { formatDeadline, phaseAt, phaseBarStates, type Schedule } from '../lib/schedule';
+import type { Locale } from '../i18n';
+import { phaseStepLabel } from '../i18n/labels';
 
 interface Props {
   schedule: Schedule;
+  locale: Locale;
+  /** Overrides the formatted deadline for free-text values such as 待开放. */
+  deadlineText?: string;
 }
 
-const { schedule } = Astro.props;
+const { schedule, locale, deadlineText } = Astro.props;
 const phase = phaseAt(schedule, Date.now());
 const states = phaseBarStates(phase);
 
-const deadline = formatDeadline(schedule.registrationDeadline);
+const deadline = deadlineText ?? formatDeadline(schedule.registrationDeadline);
 
 const steps = [
-  { key: 'open', label: '开放报名', detail: '' },
-  { key: 'closed', label: '报名截止', detail: deadline },
-  { key: 'ongoing', label: '正式开赛', detail: schedule.startDate },
-  { key: 'finished', label: '赛事结束', detail: schedule.endDate },
+  { key: 'open', label: phaseStepLabel('open', locale), detail: '' },
+  { key: 'closed', label: phaseStepLabel('closed', locale), detail: deadline },
+  { key: 'ongoing', label: phaseStepLabel('ongoing', locale), detail: schedule.startDate },
+  { key: 'finished', label: phaseStepLabel('finished', locale), detail: schedule.endDate },
 ] as const;
 ---
 

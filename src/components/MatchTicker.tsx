@@ -1,9 +1,11 @@
 import { Radio, Tv, FileBarChart2 } from 'lucide-react';
 import type { MatchItem } from '../data/matches';
+import { defaultLocale, type Locale } from '../i18n';
 import { KeyModeBadge } from './KeyModeBadge';
 
 interface Props {
   matches: MatchItem[];
+  locale?: Locale;
 }
 
 function formatTime(iso: string): string {
@@ -18,7 +20,7 @@ function formatTime(iso: string): string {
   }).format(date);
 }
 
-export function MatchTicker({ matches }: Props) {
+export function MatchTicker({ matches, locale = defaultLocale }: Props) {
   return (
     <div className="space-y-2.5">
       {matches.map((m) => {
@@ -36,7 +38,7 @@ export function MatchTicker({ matches }: Props) {
           >
             <div className="flex items-center justify-between gap-2 text-[11px]">
               <div className="flex items-center gap-1.5 truncate">
-                <KeyModeBadge mode={m.keyMode} />
+                <KeyModeBadge mode={m.keyMode} locale={locale} />
                 <a
                   href={`/tournaments/${m.tournamentSlug}`}
                   className="truncate font-medium text-slate-300 hover:text-sky-300"

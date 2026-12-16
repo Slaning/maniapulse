@@ -1,0 +1,16 @@
+---
+import MappoolRound from '../../../../views/MappoolRound.astro';
+import { mappoolRoundPaths } from '../../../../lib/routes';
+import type { MappoolRound as Round, TournamentMappoolGroup } from '../../../../types/mappool';
+
+export const getStaticPaths = () => mappoolRoundPaths();
+
+interface Props {
+  group: TournamentMappoolGroup;
+  round: Round;
+}
+
+const { group, round } = Astro.props;
+---
+
+<MappoolRound locale="en" group={group} round={round} />

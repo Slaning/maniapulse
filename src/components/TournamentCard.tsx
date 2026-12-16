@@ -1,6 +1,11 @@
 import { Users, Trophy, ArrowUpRight, CalendarClock, Globe } from 'lucide-react';
 import type { TournamentCardData } from '../lib/cards';
-import { formatDeadline, type Phase } from '../lib/schedule';
+import type { Phase } from '../lib/schedule';
+import type { Locale } from '../i18n';
+import { localePath } from '../i18n';
+import { deadlineDisplay } from '../i18n/data';
+import { regionLabel } from '../i18n/labels';
+import { t as tr, tf } from '../i18n/ui';
 import { RankBadge } from './RankBadge';
 import { KeyModeBadge } from './KeyModeBadge';
 import { StatusBadge } from './StatusBadge';
@@ -23,61 +28,63 @@ interface Props {
   t: TournamentCardData;
   phase: Phase;
   board?: boolean;
+  locale: Locale;
 }
-export function TournamentCard({ t, phase, board }: Props) {
-  const deadline = formatDeadline(t.registrationDeadline);
+export function TournamentCard({ t: card, phase, board, locale }: Props) {
+  const deadline = deadlineDisplay(card);
+  const detailHref = localePath(locale, `/tournaments/${card.slug}`);
   return board ? (
     <article
-      className={`flex flex-col justify-between rounded-2xl border border-slate-800/90 border-t-2 ${boardBorder[t.accentColor]} bg-surface/95 p-5 transition hover:border-slate-700`}
+      className={`flex flex-col justify-between rounded-2xl border border-slate-800/90 border-t-2 ${boardBorder[card.accentColor]} bg-surface/95 p-5 transition hover:border-slate-700`}
     >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <KeyModeBadge mode={t.keyMode} size="md" />
-            <StatusBadge status={phase} />
-            <RankBadge rank={t.rankTier} />
+            <KeyModeBadge mode={card.keyMode} size="md" locale={locale} />
+            <StatusBadge status={phase} locale={locale} />
+            <RankBadge rank={card.rankTier} />
           </div>
           <span className="inline-flex items-center gap-1 text-xs text-slate-400">
             <Globe className="h-3.5 w-3.5 text-slate-400" />
-            {t.region}
+            {regionLabel(card.region, locale)}
           </span>
         </div>
 
         <a
-          href={`/tournaments/${t.slug}`}
+          href={detailHref}
           className="mt-3 block text-lg font-bold tracking-tight text-white transition hover:text-sky-300"
         >
-          {t.name}
+          {card.name}
         </a>
 
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-400">{t.summary}</p>
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-400">{card.summary}</p>
 
         {/* Metadata Grid */}
         <dl className="mt-4 grid grid-cols-2 gap-2.5 rounded-xl bg-inset/80 p-3 text-xs">
           <div>
             <dt className="flex items-center gap-1 text-slate-400">
-              <Users className="h-3.5 w-3.5" /> 赛制
+              <Users className="h-3.5 w-3.5" /> {tr(locale, 'card.format')}
             </dt>
-            <dd className="mt-0.5 font-medium text-slate-200">{t.format}</dd>
+            <dd className="mt-0.5 font-medium text-slate-200">{card.format}</dd>
           </div>
           <div>
             <dt className="flex items-center gap-1 text-slate-400">
-              <Trophy className="h-3.5 w-3.5" /> 段位门槛
+              <Trophy className="h-3.5 w-3.5" /> {tr(locale, 'card.rankGate')}
             </dt>
-            <dd className="mt-0.5 truncate font-medium text-slate-200" title={t.rankRange}>
-              {t.rankRange}
+            <dd className="mt-0.5 truncate font-medium text-slate-200" title={card.rankRange}>
+              {card.rankRange}
             </dd>
           </div>
           <div>
             <dt className="flex items-center gap-1 text-slate-400">
-              <CalendarClock className="h-3.5 w-3.5" /> 报名截止 (北京时间)
+              <CalendarClock className="h-3.5 w-3.5" /> {tr(locale, 'card.deadline')}
             </dt>
             <dd className="mt-0.5 font-mono-num font-medium text-emerald-300">{deadline}</dd>
           </div>
           <div>
-            <dt className="text-slate-400">赛程周期</dt>
+            <dt className="text-slate-400">{tr(locale, 'card.schedule')}</dt>
             <dd className="mt-0.5 font-mono-num text-slate-300">
-              {t.startDate.slice(5)} ~ {t.endDate.slice(5)}
+              {card.startDate.slice(5)} ~ {card.endDate.slice(5)}
             </dd>
           </div>
         </dl>
@@ -86,73 +93,74 @@ export function TournamentCard({ t, phase, board }: Props) {
       {/* Action Row */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <TournamentLinks t={t} phase={phase} board />
+          <TournamentLinks t={card} phase={phase} board locale={locale} />
         </div>
 
-        <a
-          href={`/tournaments/${t.slug}`}
-          className="text-xs font-semibold text-sky-400 transition hover:text-sky-300"
-        >
-          查看详情 →
+        <a href={detailHref} className="text-xs font-semibold text-sky-400 transition hover:text-sky-300">
+          {tr(locale, 'card.viewDetail')}
         </a>
       </div>
     </article>
   ) : (
     <article
-      className={`rounded-xl border border-slate-800/90 border-l-2 ${accentBorder[t.accentColor]} bg-surface/95 p-4 transition duration-200 hover:border-slate-700 hover:bg-surface-hover`}
+      className={`rounded-xl border border-slate-800/90 border-l-2 ${accentBorder[card.accentColor]} bg-surface/95 p-4 transition duration-200 hover:border-slate-700 hover:bg-surface-hover`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <KeyModeBadge mode={t.keyMode} />
+          <KeyModeBadge mode={card.keyMode} locale={locale} />
           <span
             className={`inline-flex items-center rounded px-2 py-0.5 text-[11px] font-medium ring-1 text-fuchsia-300 bg-fuchsia-500/12 ring-fuchsia-400/30`}
           >
-            赛事
+            {tr(locale, 'card.tournament')}
           </span>
-          <StatusBadge status={phase} />
-          <RankBadge rank={t.rankTier} />
+          <StatusBadge status={phase} locale={locale} />
+          <RankBadge rank={card.rankTier} />
         </div>
 
         <a
-          href={`/tournaments/${t.slug}`}
+          href={detailHref}
           className="inline-flex items-center gap-1 text-xs font-medium text-sky-400 hover:text-sky-300"
         >
-          赛事详情
+          {tr(locale, 'card.tournamentDetail')}
           <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       </div>
 
       <a
-        href={`/tournaments/${t.slug}`}
+        href={detailHref}
         className="mt-2.5 block text-base font-bold leading-snug text-white transition hover:text-sky-300 sm:text-lg"
       >
-        {t.name}
+        {card.name}
       </a>
 
-      <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-400">{t.summary}</p>
+      <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-400">{card.summary}</p>
 
       {/* Compact Tournament Metadata */}
       <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-inset/80 px-3 py-2.5 text-xs sm:grid-cols-3">
         <div className="flex items-center gap-1.5 text-slate-300">
           <Users className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-          <span className="truncate">{t.format}</span>
+          <span className="truncate">{card.format}</span>
         </div>
-        <div className="flex items-center gap-1.5 text-slate-300" title={t.rankRange}>
+        <div className="flex items-center gap-1.5 text-slate-300" title={card.rankRange}>
           <Trophy className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-          <span className="truncate">{t.rankRange}</span>
+          <span className="truncate">{card.rankRange}</span>
         </div>
         <div className="flex items-center gap-1.5 font-mono-num text-emerald-300">
           <CalendarClock className="h-3.5 w-3.5 shrink-0 text-emerald-400/70" />
-          <span>{/^\d{4}-/.test(deadline) ? `截止 ${deadline.slice(5)} 北京时间` : deadline}</span>
+          <span>
+            {/^\d{4}-/.test(deadline)
+              ? tf(locale, 'card.deadlineShort', { date: deadline.slice(5) })
+              : deadline}
+          </span>
         </div>
       </div>
 
       {/* Quick External Links */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <TournamentLinks t={t} phase={phase} />
+          <TournamentLinks t={card} phase={phase} locale={locale} />
         </div>
-        <span className="text-[11px] text-slate-400">主办：{t.host}</span>
+        <span className="text-[11px] text-slate-400">{tf(locale, 'card.host', { host: card.host })}</span>
       </div>
     </article>
   );

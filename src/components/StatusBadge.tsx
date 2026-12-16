@@ -1,7 +1,10 @@
-import { statusLabels, type Phase } from '../lib/schedule';
+import type { Phase } from '../lib/schedule';
+import type { Locale } from '../i18n';
+import { statusLabel } from '../i18n/labels';
 
 interface Props {
   status: Phase;
+  locale: Locale;
 }
 
 const statusConfig: Record<Exclude<Phase, 'closed'>, { dot: string; badge: string }> = {
@@ -23,14 +26,14 @@ const statusConfig: Record<Exclude<Phase, 'closed'>, { dot: string; badge: strin
   },
 };
 
-export function StatusBadge({ status }: Props) {
+export function StatusBadge({ status, locale }: Props) {
   const cfg = statusConfig[status === 'closed' ? 'upcoming' : status];
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${cfg.badge}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
-      {statusLabels[status]}
+      {statusLabel(status, locale)}
     </span>
   );
 }

@@ -3,34 +3,38 @@ import { Search } from 'lucide-react';
 import type { KeyMode, RankTier, TournamentStatus } from '../types/tournament';
 import { phaseAt, filterStatus } from '../lib/schedule';
 import type { TournamentCardData } from '../lib/cards';
+import type { Locale } from '../i18n';
+import { modeLabel, rankFilterLabel, statusFilterLabel } from '../i18n/labels';
+import { t } from '../i18n/ui';
 import { TournamentCard } from './TournamentCard';
 import { useClock } from './useClock';
-import { modes, ranks, statuses, modeLabel, rankLabel, statusLabel } from './FilterRow';
+import { modes, ranks, statuses } from './FilterRow';
 
 interface Props {
   tournaments: TournamentCardData[];
   renderedAt: number;
+  locale: Locale;
 }
 
-export function TournamentBoard({ tournaments, renderedAt }: Props) {
+export function TournamentBoard({ tournaments, renderedAt, locale }: Props) {
   const now = useClock(renderedAt);
   const [statusFilter, setStatusFilter] = useState<'ALL' | TournamentStatus>('ALL');
   const [modeFilter, setModeFilter] = useState<'ALL' | KeyMode>('ALL');
   const [rankFilter, setRankFilter] = useState<'ALL' | RankTier>('ALL');
   const [query, setQuery] = useState('');
 
-  const rows = tournaments.map((t) => ({ t, phase: phaseAt(t, now) }));
+  const rows = tournaments.map((card) => ({ card, phase: phaseAt(card, now) }));
   const q = query.trim().toLowerCase();
-  const filtered = rows.filter(({ t, phase }) => {
+  const filtered = rows.filter(({ card, phase }) => {
     const statusOk = statusFilter === 'ALL' || filterStatus(phase) === statusFilter;
-    const modeOk = modeFilter === 'ALL' || t.keyMode === modeFilter;
-    const rankOk = rankFilter === 'ALL' || t.rankTier === rankFilter;
+    const modeOk = modeFilter === 'ALL' || card.keyMode === modeFilter;
+    const rankOk = rankFilter === 'ALL' || card.rankTier === rankFilter;
     const queryOk =
       !q ||
-      t.name.toLowerCase().includes(q) ||
-      t.shortName.toLowerCase().includes(q) ||
-      t.host.toLowerCase().includes(q) ||
-      t.rankRange.toLowerCase().includes(q);
+      card.name.toLowerCase().includes(q) ||
+      card.shortName.toLowerCase().includes(q) ||
+      card.host.toLowerCase().includes(q) ||
+      card.rankRange.toLowerCase().includes(q);
     return statusOk && modeOk && rankOk && queryOk;
   });
   return (
@@ -52,7 +56,7 @@ export function TournamentBoard({ tournaments, renderedAt }: Props) {
                     : 'bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white'
                 }`}
               >
-                {statusLabel(value)} (
+                {statusFilterLabel(value, locale)} (
                 {value === 'ALL'
                   ? rows.length
                   : rows.filter((r) => filterStatus(r.phase) === value).length}
@@ -68,7 +72,7 @@ export function TournamentBoard({ tournaments, renderedAt }: Props) {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜索赛事名、主办方、段位..."
+              placeholder={t(locale, 'board.search')}
               className="w-full rounded-lg border border-slate-700/80 bg-well py-1.5 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-sky-400/70"
             />
           </div>
@@ -77,7 +81,7 @@ export function TournamentBoard({ tournaments, renderedAt }: Props) {
         {/* Secondary Filters: KeyMode & RankTier */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs text-slate-400">模式分类:</span>
+            <span className="mr-1 text-xs text-slate-400">{t(locale, 'filter.mode')}:</span>
             {modes.map((mode) => (
               <button
                 key={mode}
@@ -90,13 +94,13 @@ export function TournamentBoard({ tournaments, renderedAt }: Props) {
                     : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                 }`}
               >
-                {modeLabel(mode)}
+                {modeLabel(mode, locale)}
               </button>
             ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs text-slate-400">排名区间:</span>
+            <span className="mr-1 text-xs text-slate-400">{t(locale, 'filter.rank')}:</span>
             {ranks.map((rk) => (
               <button
                 key={rk}
@@ -109,7 +113,7 @@ export function TournamentBoard({ tournaments, renderedAt }: Props) {
                     : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                 }`}
               >
-                {rankLabel(rk)}
+                {rankFilterLabel(rk, locale)}
               </button>
             ))}
           </div>
@@ -119,12 +123,12 @@ export function TournamentBoard({ tournaments, renderedAt }: Props) {
       {/* Cards Grid */}
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-800 bg-bar p-12 text-center text-sm text-slate-400">
-          没有找到匹配的赛事，请放宽筛选条件或清空搜索词。
+          {t(locale, 'board.empty')}
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          {filtered.map(({ t, phase }) => (
-            <TournamentCard board key={t.slug} t={t} phase={phase} />
+          {filtered.map(({ card, phase }) => (
+            <TournamentCard board key={card.slug} t={card} phase={phase} locale={locale} />
           ))}
         </div>
       )}

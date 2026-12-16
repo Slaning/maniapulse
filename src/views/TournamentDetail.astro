@@ -1,0 +1,300 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { KeyModeBadge } from '../components/KeyModeBadge';
+import LiveStatus from '../components/LiveStatus.astro';
+import PhaseBar from '../components/PhaseBar.astro';
+import { baseId, getArticles, relatedSlugs } from '../lib/articles';
+import { phaseAt, scheduleOf } from '../lib/schedule';
+import type { Tournament } from '../types/tournament';
+import { poolsBySlug } from '../data/mappools';
+import { localePath, type Locale } from '../i18n';
+import { deadlineDisplay, localizeTournament } from '../i18n/data';
+import { categoryLabel, newsTypeLabel, regionLabel, skillFocusLabel } from '../i18n/labels';
+import { t, tf } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  tournament: Tournament;
+}
+
+const { locale, tournament: source } = Astro.props;
+const tournament = localizeTournament(source, locale);
+
+const relatedNews = (await getArticles(locale))
+  .map(({ entry }) => entry)
+  .filter((entry) => entry.data.category === '新闻' && relatedSlugs(entry.data).includes(tournament.slug))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const linkedPoolGroup = poolsBySlug.get(tournament.slug);
+const linkedPoolMapsCount = linkedPoolGroup
+  ? linkedPoolGroup.rounds.reduce((sum, r) => sum + r.maps.length, 0)
+  : 0;
+
+const schedule = scheduleOf(tournament);
+const isOpen = phaseAt(tournament, Date.now()) === 'open';
+
+// Key mode drives the hero accent so 4K and 7K events read differently at a glance.
+const heroGlow =
+  tournament.keyMode === '7K'
+    ? 'bg-fuchsia-500/15'
+    : tournament.keyMode === '4K'
+      ? 'bg-sky-500/15'
+      : 'bg-amber-500/12';
+const heroGradient =
+  tournament.keyMode === '7K'
+    ? 'from-[#171128] via-[#0d111c] to-[#0c101a]'
+    : tournament.keyMode === '4K'
+      ? 'from-[#101a2b] via-[#0d111c] to-[#0c101a]'
+      : 'from-[#1a1710] via-[#0d111c] to-[#0c101a]';
+
+interface LinkItem {
+  href: string;
+  label: string;
+  className: string;
+  registration?: boolean;
+}
+
+const secondaryClass =
+  'rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/50';
+
+const primaryLinks: LinkItem[] = [];
+if (isOpen && tournament.links.regForm) {
+  primaryLinks.push({
+    href: tournament.links.regForm,
+    label: t(locale, 'tournament.regForm'),
+    className:
+      'rounded-lg bg-emerald-400 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-300',
+    registration: true,
+  });
+}
+if (tournament.links.forum) {
+  primaryLinks.push({
+    href: tournament.links.forum,
+    label: t(locale, 'tournament.forum'),
+    className:
+      'rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400',
+  });
+}
+
+const resourceLinks: LinkItem[] = [
+  tournament.links.wiki && { href: tournament.links.wiki, label: t(locale, 'tournament.wiki'), className: secondaryClass },
+  tournament.links.sheet && { href: tournament.links.sheet, label: t(locale, 'tournament.sheet'), className: secondaryClass },
+  tournament.links.challonge && {
+    href: tournament.links.challonge,
+    label: t(locale, 'tournament.challonge'),
+    className: secondaryClass,
+  },
+].filter((link): link is LinkItem => Boolean(link));
+
+const communityLinks: LinkItem[] = [
+  tournament.links.discord && {
+    href: tournament.links.discord,
+    label: t(locale, 'tournament.discord'),
+    className:
+      'rounded-lg border border-indigo-400/35 bg-indigo-500/12 px-4 py-2 text-xs font-medium text-indigo-300 transition hover:bg-indigo-500/20',
+  },
+  tournament.links.qq && {
+    href: tournament.links.qq,
+    label: t(locale, 'tournament.qq'),
+    className:
+      'rounded-lg border border-emerald-400/35 bg-emerald-500/12 px-4 py-2 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/20',
+  },
+  tournament.links.stream && {
+    href: tournament.links.stream,
+    label: t(locale, 'tournament.stream'),
+    className:
+      'rounded-lg border border-fuchsia-400/35 bg-fuchsia-500/12 px-4 py-2 text-xs font-medium text-fuchsia-300 transition hover:bg-fuchsia-500/20',
+  },
+].filter((link): link is LinkItem => Boolean(link));
+
+const linkGroups = [
+  { label: t(locale, 'tournament.groupPrimary'), links: primaryLinks },
+  { label: t(locale, 'tournament.groupResources'), links: resourceLinks },
+  { label: t(locale, 'tournament.groupCommunity'), links: communityLinks },
+].filter((group) => group.links.length > 0);
+
+const poolLabel = linkedPoolGroup
+  ? tf(locale, 'tournament.poolLink', {
+      rounds: linkedPoolGroup.rounds.length,
+      maps:
+        linkedPoolMapsCount > 0 ? tf(locale, 'tournament.poolMaps', { count: linkedPoolMapsCount }) : '',
+    })
+  : '';
+---
+
+<BaseLayout locale={locale} title={`${tournament.name} — ManiaPulse`} description={tournament.summary}>
+  <div class="mb-5">
+    <a href={localePath(locale, '/tournaments')} class="text-xs font-medium text-slate-400 hover:text-sky-300">
+      {t(locale, 'tournament.back')}
+    </a>
+  </div>
+
+  <!-- Header Banner -->
+  <section
+    class:list={[
+      'mania-lanes-bg relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-br p-6 sm:p-8',
+      heroGradient,
+    ]}
+  >
+    <div class={`pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full blur-3xl ${heroGlow}`}></div>
+
+    <div class="relative">
+      <div class="flex flex-wrap items-center gap-2">
+        <KeyModeBadge mode={tournament.keyMode} size="md" locale={locale} />
+        <LiveStatus schedule={schedule} locale={locale} />
+        <span class="rounded bg-slate-800/70 px-2 py-0.5 text-xs text-slate-400">
+          {regionLabel(tournament.region, locale)}
+        </span>
+      </div>
+
+      <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+        {tournament.name}
+      </h1>
+      <p class="mt-2.5 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">
+        {tournament.summary}
+      </p>
+
+      <!-- Action Links, grouped by role -->
+      <div class="mt-5 space-y-2.5">
+        {linkGroups.map((group) => (
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="w-16 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              {group.label}
+            </span>
+            {group.links.map((link) => (
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                data-registration={link.registration ? JSON.stringify(schedule) : undefined}
+                class={link.className}
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        ))}
+
+        {linkedPoolGroup && (
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="w-16 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              {t(locale, 'tournament.groupPool')}
+            </span>
+            <a
+              href={localePath(locale, `/mappools/${linkedPoolGroup.tournamentSlug}`)}
+              class="rounded-lg border border-amber-400/35 bg-amber-500/12 px-4 py-2 text-xs font-medium text-amber-300 transition hover:bg-amber-500/20"
+            >
+              {poolLabel}
+            </a>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Schedule Stage Bar -->
+  <section class="mt-5 rounded-2xl border border-slate-800/90 bg-surface/95 p-5">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">
+        {t(locale, 'tournament.scheduleTitle')}
+      </h2>
+      <span class="text-[11px] text-slate-400">{t(locale, 'tournament.scheduleNote')}</span>
+    </div>
+    <PhaseBar schedule={schedule} locale={locale} deadlineText={deadlineDisplay(tournament)} />
+  </section>
+
+  <!-- Info Grid + Highlights -->
+  <section class="mt-7 grid gap-6 lg:grid-cols-12">
+    <div class="space-y-6 lg:col-span-8">
+      <!-- Highlights -->
+      <div class="rounded-2xl border border-slate-800/90 bg-surface/95 p-6">
+        <h2 class="text-base font-bold text-white">{t(locale, 'tournament.highlights')}</h2>
+        <ol class="mt-4 grid gap-2.5 sm:grid-cols-2">
+          {tournament.highlights.map((item, index) => (
+            <li class="flex items-start gap-3 rounded-xl border border-slate-800/80 bg-inset p-3.5">
+              <span class="font-mono-num text-xs font-bold leading-relaxed text-sky-400">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span class="text-sm leading-relaxed text-slate-300">{item}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <!-- Related News -->
+      <div class="rounded-2xl border border-slate-800/90 bg-surface/95 p-6">
+        <h2 class="text-base font-bold text-white">{t(locale, 'tournament.relatedNews')}</h2>
+        {relatedNews.length === 0 ? (
+          <p class="mt-3 text-sm text-slate-400">{t(locale, 'tournament.noRelatedNews')}</p>
+        ) : (
+          <div class="mt-4 space-y-3">
+            {relatedNews.map((entry) => (
+              <a
+                href={localePath(locale, `/news/${baseId(entry.id)}`)}
+                class="block rounded-xl border border-slate-800 bg-inset p-4 transition hover:border-sky-400/40"
+              >
+                <div class="flex items-center gap-2 text-xs text-slate-400">
+                  <span class="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">
+                    {entry.data.newsType
+                      ? newsTypeLabel(entry.data.newsType, locale)
+                      : categoryLabel(entry.data.category, locale)}
+                  </span>
+                  <span class="font-mono-num">{entry.data.pubDate.toISOString().slice(0, 10)}</span>
+                </div>
+                <div class="mt-1.5 font-semibold text-white">{entry.data.title}</div>
+                <p class="mt-1 text-xs text-slate-400">{entry.data.summary}</p>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- Specs Sidebar -->
+    <aside class="lg:col-span-4">
+      <div class="rounded-2xl border border-slate-800/90 bg-surface/95 p-5">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">
+          {t(locale, 'tournament.specs')}
+        </h2>
+        <dl class="mt-4 space-y-3.5 text-sm">
+          <div class="flex justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+            <dt class="text-slate-400">{t(locale, 'tournament.specHost')}</dt>
+            <dd class="text-right font-medium text-white">{tournament.host}</dd>
+          </div>
+          <div class="flex justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+            <dt class="text-slate-400">{t(locale, 'tournament.specFormat')}</dt>
+            <dd class="text-right font-medium text-white">{tournament.format}</dd>
+          </div>
+          <div class="flex justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+            <dt class="text-slate-400">{t(locale, 'tournament.specRank')}</dt>
+            <dd class="text-right font-medium text-white">{tournament.rankRange}</dd>
+          </div>
+          <div class="flex justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+            <dt class="text-slate-400">{t(locale, 'tournament.specFocus')}</dt>
+            <dd class="text-right font-medium text-sky-300">
+              {skillFocusLabel(tournament.skillFocus, locale)}
+            </dd>
+          </div>
+          <div class="flex justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+            <dt class="text-slate-400">{t(locale, 'tournament.specDeadline')}</dt>
+            <dd class="text-right font-mono-num text-emerald-300">
+              {deadlineDisplay(tournament)}
+            </dd>
+          </div>
+          <div class="flex justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+            <dt class="text-slate-400">{t(locale, 'tournament.specDates')}</dt>
+            <dd class="text-right font-mono-num text-slate-200">
+              {tournament.startDate} ~ {tournament.endDate}
+            </dd>
+          </div>
+          {tournament.prizePool && (
+            <div class="flex justify-between gap-2">
+              <dt class="shrink-0 text-slate-400">{t(locale, 'tournament.specPrize')}</dt>
+              <dd class="text-right font-medium text-amber-300">{tournament.prizePool}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </aside>
+  </section>
+</BaseLayout>

@@ -19,7 +19,7 @@
 
 | 类别 | 选型与版本 | 说明 |
 | --- | --- | --- |
-| 静态站点框架 | `astro` `^7.5.0` | 纯 SSG 静态构建（当前产出 113 个 HTML 页面，输出到 `dist/`） |
+| 静态站点框架 | `astro` `^7.5.0` | 纯 SSG 静态构建（当前产出 226 个 HTML 页面：中文 113 + 英文 113，输出到 `dist/`） |
 | 交互 Islands | `react` `^19.3.1` + `@astrojs/react` `^7.1.10` | 筛选器、图池表格、投稿生成器等局部交互组件 |
 | 样式方案 | `tailwindcss` `^4.3.5` + `@tailwindcss/vite` | Tailwind CSS v4 Vite 插件，暗色电竞风（主背景 `#0B0E17`，青色 Cyan + 紫红 Fuchsia 点缀） |
 | 图标库 | `lucide-react` `^1.89.0` | 统一线性图标 |
@@ -54,13 +54,28 @@ osumania-news/
     │   ├── weekly-2026-w50.md
     │   ├── weekly-2026-w39-mwc4k.md
     │   ├── weekly-2026-w08-mwc7k.md
-    │   └── mania-tournament-beginner-guide.md
+    │   ├── mania-tournament-beginner-guide.md
+    │   └── en/                       # 同名英文译文（frontmatter 带 lang: "en"，缺失时回退中文）
+    ├── i18n/
+    │   ├── index.ts                  # locales / localePath / switchPath 等语言原语
+    │   ├── ui.ts                     # 全站 UI 文案词典（zh + en 双表，缺 key 即构建失败）
+    │   ├── labels.ts                 # 枚举与赛程文案（状态、模式、地区、阶段、倒计时）
+    │   ├── data.ts                   # 赛事 / 图池本地化（只替换文案，不动机器可读字段）
+    │   └── en/
+    │       ├── tournaments.ts        # 赛事英文文案覆盖层（按 slug）
+    │       └── mappools.ts           # 图池组与轮次英文文案覆盖层（按 tournamentSlug / roundSlug）
     ├── data/
     │   ├── tournaments/              # 每场赛事一个 .ts 文件，tournaments.ts 自动汇总
     │   ├── mappools/<年份>/         # 每场赛事图池一个 .ts 文件，mappools.ts 自动汇总
     │   └── matches.ts                # 赛果/对局数据（当前仅作数据留存，首页不展示）
     ├── lib/                          # 时间、关联、图池工具、校验和卡片摘要
+    │   └── routes.ts                 # 动态路由 getStaticPaths 收敛处，中英两套路由共用
     ├── types/                        # 赛事、图池类型
+    ├── views/                        # 页面视图（接受 locale），中英路由共用
+    │   ├── Home.astro / Tournaments.astro / TournamentDetail.astro
+    │   ├── News.astro / NewsArticle.astro / Guides.astro / GuideArticle.astro
+    │   ├── Mappools.astro / MappoolGroup.astro / MappoolRound.astro
+    │   └── Submit.astro / NotFound.astro
     ├── components/                   # React 交互组件
     │   ├── NewsFeed.tsx              # 首页 4 行多维组合筛选信息流（合并新闻 / 赛事 / 指南）
     │   ├── NewsArchive.tsx           # /news 频道筛选（新闻周报 / 时事焦点 / 其他）
@@ -68,10 +83,11 @@ osumania-news/
     │   ├── MappoolIndex.tsx          # /mappools 一级页面：赛事图池总览
     │   ├── MappoolRoundPost.tsx      # /mappools/[tournament]/[round] 二级页面：轮次图池帖子与一键下载
     │   ├── SubmitHelper.tsx          # /submit 投稿 / 赛事提交模板生成器
+    │   ├── LangSwitch.astro          # 右上角语言切换下拉（中文 / English）
     │   ├── KeyModeBadge.tsx
     │   ├── StatusBadge.tsx
     │   └── MatchTicker.tsx
-    └── pages/
+    └── pages/                        # 薄包装：只传 locale，视图逻辑一律在 src/views
         ├── index.astro               # 首页（4DM 2027 开屏 + 多维信息流 + 侧边栏 + 最新赛事图池）
         ├── tournaments/
         │   ├── index.astro           # /tournaments 赛事大厅
@@ -88,7 +104,8 @@ osumania-news/
         │   └── [tournament]/
         │       └── [round].astro     # /mappools/[tournament]/[round] 轮次帖子与单曲表
         ├── submit.astro              # /submit 投稿/提交工具页
-        └── 404.astro                 # 定制 404 页面（构建为 dist/404.html，Cloudflare Pages 自动接管）
+        ├── 404.astro                 # 定制 404 页面（构建为 dist/404.html，Cloudflare Pages 自动接管）
+        └── en/                       # 英文站（/en/**），文件结构与中文路由一一对应
 ```
 
 ---
@@ -137,13 +154,24 @@ osumania-news/
   - 官方图包直链：`packs.ppy.sh` / 赛事官方镜像
 - 可参照 `src/data/mappools/2026/qnmt-2026.ts` 使用 `src/lib/mappools.ts` 的 `bm()` 和 `driveLinks()`，默认导出 `TournamentMappoolGroup` 即可自动收录。TB 不会自动标记为 Custom。相同 `tournamentSlug` 与赛事 `slug` 自动关联。图池目录仅接收 `poolSummary()` 生成的摘要。
 
+### 4.4 多语言（中文源语言 + 英文站）
+
+- **路由约定**：中文保留根路径（`/`、`/news`…），英文在 `/en/**`；**不使用** Astro 内置 i18n，语言由路径推导。`src/pages/**` 与 `src/pages/en/**` 只是薄包装，页面逻辑全部在 `src/views/*.astro`（接受 `locale` prop）；动态路由的 `getStaticPaths` 统一用 `src/lib/routes.ts`。
+- **新增页面必须同时提供中英两套路由**，否则 `tests/site.test.mjs` 的「中英文页面集合一一对应」会失败。
+- **UI 文案**：一律走 `src/i18n/ui.ts` 的 `t(locale, key)` / `tf()`，禁止在组件或视图里硬编码中文字符串。zh 表是 key 的来源，en 表按 zh 表做类型校验，漏译即构建失败。
+- **枚举与赛程文案**：`src/i18n/labels.ts`（状态、模式、地区、图池倾向、阶段、倒计时）。数据里的枚举值仍是中文（如 `region: '国际'`），**显示时**才本地化。
+- **赛事 / 图池文案**：`src/i18n/en/tournaments.ts`、`src/i18n/en/mappools.ts` 是**只覆盖文案**的英文层（赛事 `format / rankRange / summary / highlights / prizePool / deadlineText`；图池组 `summary`、轮次 `roundName / summary`）。**slug、日期、状态、枚举、链接、谱面 ID 永远不改写**，因此赛程与筛选逻辑不受影响；没有英文条目的赛事 / 图池自动回退中文。由 `src/lib/mappools.ts` 模板生成的轮次摘要在 `src/i18n/data.ts` 里按 fileName 重建英文，只有手写摘要需要写进覆盖层。
+- **文章**：`src/content/news/en/<同名>.md` 为英文译文，frontmatter 带 `lang: "en"`，`category` / `newsType` / `tournamentSlug(s)` 保持中文枚举值，正文内链写成 `/en/...`。`src/lib/articles.ts` 的 `getArticles(locale)` 以中文为源、英文同名替换、缺失回退；出现没有中文原稿的英文文件会直接抛错。
+- **语言切换与 SEO**：`src/components/LangSwitch.astro`（右上角下拉，中文 / English）；`BaseLayout` 输出 `<html lang>`、`data-locale`、`og:locale`、全部 `hreflang` + `x-default`。404 没有对应语言页面，用 `switchPathname` 指向对方首页。
+- **新增内容时的英文维护**：新赛事 → 在 `src/i18n/en/tournaments.ts` 补一条；新图池 → 视需要补 `mappoolEn`；新文章 → 同步加 `src/content/news/en/` 同名文件（不加则英文站回退显示中文）。
+
 ---
 
 ## 5. 产品规范与硬性红线（用户明确要求，严禁破坏）
 
 任何后续改动必须严格遵守以下约定：
 
-1. **首页结构与四维筛选分类**（`src/pages/index.astro`、`src/components/NewsFeed.tsx`）：
+1. **首页结构与四维筛选分类**（`src/views/Home.astro`、`src/components/NewsFeed.tsx`）：
    - 开屏焦点：当前为 **4DM 2027 正式开放报名**（标签 `时事焦点`）。
    - 信息流固定 4 行筛选：
      - **模式分类**：`全部 / 4K / 7K / 其他`
@@ -215,3 +243,5 @@ git push
    - **不要**在仓库根目录添加 Workers 专用的 `wrangler.jsonc`（`assets`、`workers_dev`、`preview_urls` 等字段与 Cloudflare Pages 校验冲突）。
    - Cloudflare Pages 原生自动识别 `dist/404.html`（由 `src/pages/404.astro` 生成）和 `public/_headers`。
    - 账号下原本遗留有一个旧的 Cloudflare Worker（`maniapulse.cpr-training-lab-2026.workers.dev`），正式线上地址已切换为 Pages（`https://maniapulse.pages.dev`），操作 Cloudflare 时注意区分，勿误删 Pages 项目。
+4. **被测试直接 import 的 `.ts` 必须带扩展名**：`tests/data.test.mjs` 用 Node 类型剥离直接 import `src/**/*.ts`，这些文件里的**运行时** import 必须写成 `'./foo.ts'`（类型 import 会被擦除，可省略扩展名），否则测试解析失败。`src/i18n/**`、`src/lib/{schedule,validation,mappools}.ts` 都在此列。
+5. **英文页不允许漏译**：`tests/site.test.mjs` 断言英文页可见文本不含中文（脚本、`<pre>` JSON 预览与语言入口名除外）。专有名词（谱师、谱面标题）若本身是中文，需要在测试里显式豁免。

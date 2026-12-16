@@ -2,19 +2,13 @@ import { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { FeedItem } from '../lib/cards';
 import { phaseAt, filterStatus } from '../lib/schedule';
+import type { Locale } from '../i18n';
+import { categoryLabel, modeLabel, rankFilterLabel, statusFilterLabel } from '../i18n/labels';
+import { t, tf } from '../i18n/ui';
 import { useClock } from './useClock';
 import { ArticleCard } from './ArticleCard';
 import { TournamentCard } from './TournamentCard';
-import {
-  FilterRow,
-  categories,
-  modes,
-  statuses,
-  ranks,
-  modeLabel,
-  rankLabel,
-  statusLabel,
-} from './FilterRow';
+import { FilterRow, categories, modes, statuses, ranks } from './FilterRow';
 
 const defaults = { mode: 'ALL', category: 'ALL', status: 'ALL', rank: 'ALL' } as const;
 
@@ -25,7 +19,13 @@ interface Filters {
   rank: (typeof ranks)[number];
 }
 
-export function NewsFeed({ items, renderedAt }: { items: FeedItem[]; renderedAt: number }) {
+interface Props {
+  items: FeedItem[];
+  renderedAt: number;
+  locale: Locale;
+}
+
+export function NewsFeed({ items, renderedAt, locale }: Props) {
   const now = useClock(renderedAt);
   const [filters, setFilters] = useState<Filters>(defaults);
   const { mode, category, status, rank } = filters;
@@ -43,9 +43,14 @@ export function NewsFeed({ items, renderedAt }: { items: FeedItem[]; renderedAt:
       if (rank !== 'ALL' && data.rankTier !== rank) return null;
       if (status !== 'ALL' && (!phase || filterStatus(phase) !== status)) return null;
       return item.kind === 'tournament' ? (
-        <TournamentCard key={`t-${item.tournament.slug}`} t={item.tournament} phase={phase!} />
+        <TournamentCard
+          key={`t-${item.tournament.slug}`}
+          t={item.tournament}
+          phase={phase!}
+          locale={locale}
+        />
       ) : (
-        <ArticleCard key={`a-${item.id}`} item={item} phase={phase} />
+        <ArticleCard key={`a-${item.id}`} item={item} phase={phase} locale={locale} />
       );
     })
     .filter(Boolean);
@@ -54,39 +59,39 @@ export function NewsFeed({ items, renderedAt }: { items: FeedItem[]; renderedAt:
     <div className="space-y-4">
       <div className="space-y-2.5 rounded-xl border border-slate-800/90 bg-panel/95 p-3.5">
         <FilterRow
-          title="模式分类"
+          title={t(locale, 'filter.mode')}
           color="sky"
           values={modes}
-          label={modeLabel}
+          label={(v) => modeLabel(v, locale)}
           value={mode}
           onChange={(mode) => setFilters({ ...filters, mode })}
         />
         <FilterRow
-          title="内容分类"
+          title={t(locale, 'filter.category')}
           color="fuchsia"
           values={categories}
-          label={(v) => (v === 'ALL' ? '全部' : v)}
+          label={(v) => categoryLabel(v, locale)}
           value={category}
           onChange={(category) => setFilters({ ...filters, category })}
         />
         <FilterRow
-          title="赛事状态"
+          title={t(locale, 'filter.status')}
           color="emerald"
           values={statuses}
-          label={statusLabel}
+          label={(v) => statusFilterLabel(v, locale)}
           value={status}
           onChange={(status) => setFilters({ ...filters, status })}
         />
         <FilterRow
-          title="排名区间"
+          title={t(locale, 'filter.rank')}
           color="amber"
           values={ranks}
-          label={rankLabel}
+          label={(v) => rankFilterLabel(v, locale)}
           value={rank}
           onChange={(rank) => setFilters({ ...filters, rank })}
         >
           <div className="flex items-center gap-2 text-xs text-slate-400">
-            <span className="font-mono-num">共 {results.length} 条</span>
+            <span className="font-mono-num">{tf(locale, 'filter.total', { count: results.length })}</span>
             {Object.values(filters).some((v) => v !== 'ALL') && (
               <button
                 type="button"
@@ -94,7 +99,7 @@ export function NewsFeed({ items, renderedAt }: { items: FeedItem[]; renderedAt:
                 className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-700/80 bg-slate-800/70 px-2 py-0.5 text-[11px] text-slate-300 transition hover:border-sky-400/50 hover:text-white"
               >
                 <RotateCcw className="h-3 w-3" />
-                重置
+                {t(locale, 'filter.reset')}
               </button>
             )}
           </div>
@@ -102,7 +107,7 @@ export function NewsFeed({ items, renderedAt }: { items: FeedItem[]; renderedAt:
       </div>
       {results.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-800 bg-bar p-10 text-center text-sm text-slate-400">
-          当前筛选组合下暂无内容，试试点击「重置」或切换其他条件。
+          {t(locale, 'filter.empty')}
         </div>
       ) : (
         <div className="space-y-3">{results}</div>

@@ -8,15 +8,19 @@
 src/
 ├── content.config.ts           # Astro Content Layer 内容校验配置
 ├── content/news/               # 新闻（新闻周报 / 时事焦点 / 其他）与指南 Markdown
+│   └── en/                    # 同名英文译文（缺失时英文站回退中文）
 ├── data/
 │   ├── tournaments/           # 每场赛事一个文件，由 tournaments.ts 自动收集
 │   ├── mappools/<年份>/       # 每个图池项目一个文件，由 mappools.ts 自动收集
 │   └── matches.ts             # 历史赛果
+├── i18n/                      # 语言原语、UI 词典、枚举文案与英文覆盖层
 ├── lib/                       # 时间、文章关联、卡片数据、图池工具及校验
 ├── types/                     # Tournament 和 TournamentMappoolGroup
 ├── components/                 # React 交互岛屿（首页四维筛选、赛事大厅、新闻频道、图池索引/轮次帖）
 ├── layouts/BaseLayout.astro    # 全局导航、OG 分享 Meta 与精简页脚
+├── views/                      # 页面视图（接受 locale），中英路由共用
 └── pages/                      # 页面路由（/ /tournaments /news /mappools /guides /submit /404）
+    └── en/                     # 英文站 /en/**，结构与中文路由一一对应
 public/
 ├── _headers                    # Cloudflare Pages 静态缓存与安全响应头
 └── robots.txt                  # 搜索引擎收录规则
@@ -58,6 +62,16 @@ npm.cmd run check    # 执行上述构建流程并检查 TypeScript
 - 已有下载直链填写 `status: 'ready'` 及 `url`。缺少直链时填 `pending_link` 并省略 `url`。多轮共用同一压缩包时使用同一 URL。
 - `bm` 的可选末列为 `isCustom`，只在有来源确认时填写。TB 表示决胜图。不同赛事中同一谱面 ID 的星数、时长等有差异会输出核对提示，不自动覆盖源记录。
 - 数据测试和页面测试位于 `tests/`。站内路由迁移或有意下线已有特刊时需同时检查相关断言。
+
+### 多语言（中文 / English）
+
+中文是源语言，保留根路径；英文站位于 `/en/**`，右上角语言下拉可切换。
+
+- **新增页面**：在 `src/views/` 写视图（接受 `locale`），并在 `src/pages/` 与 `src/pages/en/` 各放一个薄包装，动态路由用 `src/lib/routes.ts` 的 path builder。
+- **界面文案**：写进 `src/i18n/ui.ts` 的 zh / en 两张表，组件里用 `t(locale, key)`，不要硬编码。
+- **赛事与图池文案**：在 `src/i18n/en/tournaments.ts`、`src/i18n/en/mappools.ts` 补英文覆盖，只翻译文案，不改 slug、日期、状态、链接和谱面 ID；没有条目的自动回退中文。
+- **文章**：在 `src/content/news/en/` 放同名英文 Markdown，frontmatter 加 `lang: "en"`，正文内链写成 `/en/...`；不加则英文站显示中文原文。
+- 构建会校验中英页面集合一一对应、英文页站内链接留在 `/en`、英文页可见文本不含中文。
 
 ## 0 元部署到 Cloudflare Pages
 

@@ -1,0 +1,17 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import NewsArticle from '../../../views/NewsArticle.astro';
+import { newsArticlePaths } from '../../../lib/routes';
+
+export async function getStaticPaths() {
+  return newsArticlePaths('en');
+}
+
+interface Props {
+  entry: CollectionEntry<'news'>;
+}
+
+const { entry } = Astro.props;
+---
+
+<NewsArticle locale="en" entry={entry} />

@@ -1,0 +1,17 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import GuideArticle from '../../../views/GuideArticle.astro';
+import { guideArticlePaths } from '../../../lib/routes';
+
+export async function getStaticPaths() {
+  return guideArticlePaths('en');
+}
+
+interface Props {
+  entry: CollectionEntry<'news'>;
+}
+
+const { entry } = Astro.props;
+---
+
+<GuideArticle locale="en" entry={entry} />

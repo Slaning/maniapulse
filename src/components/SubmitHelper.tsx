@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { Copy, Check, Send } from 'lucide-react';
-import { rankTierLabels, type Tournament, type RankTier } from '../types/tournament';
-import { statusLabels, phaseAt } from '../lib/schedule';
+import type { Tournament, RankTier } from '../types/tournament';
+import { phaseAt } from '../lib/schedule';
+import type { Locale } from '../i18n';
+import {
+  modeLabel,
+  rankTierLabels,
+  regionLabel,
+  skillFocusLabel,
+  statusLabel,
+} from '../i18n/labels';
+import { t } from '../i18n/ui';
 import { tournamentErrors } from '../lib/validation';
 import { useClock } from './useClock';
 
@@ -28,7 +37,7 @@ const initial = {
   highlights: '',
 };
 
-export function SubmitHelper({ renderedAt }: { renderedAt: number }) {
+export function SubmitHelper({ renderedAt, locale }: { renderedAt: number; locale: Locale }) {
   const [form, setForm] = useState(initial);
   const [notice, setNotice] = useState('');
   const now = useClock(renderedAt);
@@ -61,18 +70,29 @@ export function SubmitHelper({ renderedAt }: { renderedAt: number }) {
     accentColor: 'cyan',
     links: { forum: form.forum.trim(), ...(form.regForm.trim() && { regForm: form.regForm.trim() }) },
   };
-  const errors = tournamentErrors(draft);
+  const errors = tournamentErrors(draft, locale);
   if (draft.status === 'open' && phaseAt(draft, now) !== 'open')
-    errors.push('报名已截止或比赛已开始，请检查赛事状态');
+    errors.push(t(locale, 'validation.phase'));
   const json = JSON.stringify(draft, null, 2);
+  const copiedText = t(locale, 'submit.copied');
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(json);
-      setNotice('已复制');
+      setNotice(copiedText);
     } catch {
-      setNotice('无法访问剪贴板，请选中下方 JSON 手动复制');
+      setNotice(t(locale, 'submit.copyFailed'));
     }
+  }
+
+  // Option values stay in the source language because the JSON feeds the Chinese data files.
+  function optionLabel(key: keyof typeof initial, option: string) {
+    if (key === 'status') return statusLabel(option as Tournament['status'], locale);
+    if (key === 'rankTier') return rankTierLabels[option as RankTier] ?? t(locale, 'submit.field.rankTierNone');
+    if (key === 'keyMode') return modeLabel(option as Tournament['keyMode'], locale);
+    if (key === 'skillFocus') return skillFocusLabel(option as Tournament['skillFocus'], locale);
+    if (key === 'region') return regionLabel(option as Tournament['region'], locale);
+    return option;
   }
 
   function field(
@@ -99,13 +119,7 @@ export function SubmitHelper({ renderedAt }: { renderedAt: number }) {
           <select {...props}>
             {type.map((option) => (
               <option key={option} value={option}>
-                {key === 'status'
-                  ? statusLabels[option as Tournament['status']]
-                  : key === 'rankTier'
-                    ? (rankTierLabels[option as RankTier] ?? '暂不设置')
-                    : option === 'OTHER'
-                      ? '其他'
-                      : option}
+                {optionLabel(key, option)}
               </option>
             ))}
           </select>
@@ -123,44 +137,56 @@ export function SubmitHelper({ renderedAt }: { renderedAt: number }) {
       <section className="min-w-0 space-y-4 rounded-2xl border border-slate-800/90 bg-surface/95 p-6">
         <h2 className="flex items-center gap-2 text-base font-bold text-white">
           <Send className="h-4 w-4 text-sky-400" />
-          填写赛事基础信息
+          {t(locale, 'submit.formTitle')}
         </h2>
-        {field('name', '赛事全称')}
+        {field('name', t(locale, 'submit.field.name'))}
         <div className="grid gap-3 sm:grid-cols-2">
-          {field('shortName', '赛事简称')}
-          {field('slug', '网址标识（默认按简称生成）', 'text', slug || '英文或数字，如 my-cup-2027')}
-          {field('keyMode', 'Key 模式', ['4K', '7K', 'OTHER'])}
-          {field('skillFocus', '图池倾向', ['综合', '无SV', '新人向', '女声曲专题'])}
-          {field('format', '赛制', 'text', '例如 1v1 双败淘汰')}
-          {field('region', '地区', ['国际', '中文/国际', '亚太'])}
-          {field('rankRange', '排名限制', 'text', '例如 #1,000 – #9,999')}
-          {field('rankTier', '排名筛选（选填）', ['', ...Object.keys(rankTierLabels)])}
-          {field('status', '赛事状态', ['upcoming', 'open', 'ongoing', 'finished'])}
-          {field('deadline', '报名截止（北京时间）', 'datetime-local')}
-          {field('startDate', '开赛日期（UTC）', 'date')}
-          {field('endDate', '结束日期（UTC）', 'date')}
+          {field('shortName', t(locale, 'submit.field.shortName'))}
+          {field(
+            'slug',
+            t(locale, 'submit.field.slug'),
+            'text',
+            slug || t(locale, 'submit.field.slugPlaceholder'),
+          )}
+          {field('keyMode', t(locale, 'submit.field.keyMode'), ['4K', '7K', 'OTHER'])}
+          {field('skillFocus', t(locale, 'submit.field.skillFocus'), ['综合', '无SV', '新人向', '女声曲专题'])}
+          {field('format', t(locale, 'submit.field.format'), 'text', t(locale, 'submit.field.formatPlaceholder'))}
+          {field('region', t(locale, 'submit.field.region'), ['国际', '中文/国际', '亚太'])}
+          {field(
+            'rankRange',
+            t(locale, 'submit.field.rankRange'),
+            'text',
+            t(locale, 'submit.field.rankRangePlaceholder'),
+          )}
+          {field('rankTier', t(locale, 'submit.field.rankTier'), ['', ...Object.keys(rankTierLabels)])}
+          {field('status', t(locale, 'submit.field.status'), ['upcoming', 'open', 'ongoing', 'finished'])}
+          {field('deadline', t(locale, 'submit.field.deadline'), 'datetime-local')}
+          {field('startDate', t(locale, 'submit.field.startDate'), 'date')}
+          {field('endDate', t(locale, 'submit.field.endDate'), 'date')}
         </div>
-        {field('host', '主办方')}
-        {field('forum', '赛事论坛原帖', 'url', 'https://osu.ppy.sh/community/forums/topics/...')}
-        {field('regForm', '选手报名表（选填）', 'url')}
-        {field('summary', '赛事简介', 'textarea')}
-        {field('highlights', '赛事看点（选填，每行一条）', 'textarea')}
+        {field('host', t(locale, 'submit.field.host'))}
+        {field('forum', t(locale, 'submit.field.forum'), 'url', 'https://osu.ppy.sh/community/forums/topics/...')}
+        {field('regForm', t(locale, 'submit.field.regForm'), 'url')}
+        {field('summary', t(locale, 'submit.field.summary'), 'textarea')}
+        {field('highlights', t(locale, 'submit.field.highlights'), 'textarea')}
       </section>
       <section className="min-w-0 space-y-4 rounded-2xl border border-slate-800/90 bg-panel p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-white">实时生成结构化投稿数据</h2>
+          <h2 className="text-base font-bold text-white">{t(locale, 'submit.outputTitle')}</h2>
           <button
             type="button"
             onClick={copy}
             disabled={!!errors.length}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {notice === '已复制' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}复制 JSON
+            {notice === copiedText ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {t(locale, 'submit.copy')}
           </button>
         </div>
-        <p className="text-xs leading-relaxed text-slate-400">
-          报名时间将转换为 UTC。复制后交给管理员审核链接、网址标识和展示颜色。本页不会自动发送投稿。
-        </p>
+        <p className="text-xs leading-relaxed text-slate-400">{t(locale, 'submit.note')}</p>
+        {locale === 'en' && (
+          <p className="text-xs leading-relaxed text-slate-500">{t(locale, 'submit.enumNote')}</p>
+        )}
         <div aria-live="polite" className="space-y-1 text-xs text-amber-300">
           {errors.map((e) => (
             <p key={e}>{e}</p>
@@ -170,9 +196,7 @@ export function SubmitHelper({ renderedAt }: { renderedAt: number }) {
         <pre className="overflow-auto rounded-xl border border-slate-800 bg-well p-4 font-mono-num text-xs leading-relaxed text-sky-200">
           <code>{json}</code>
         </pre>
-        <p className="text-xs text-slate-400">
-          新闻与战报投稿请将 Markdown 正文、信息来源及关联赛事一并交给编辑。
-        </p>
+        <p className="text-xs text-slate-400">{t(locale, 'submit.articleNote')}</p>
       </section>
     </div>
   );

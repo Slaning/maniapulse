@@ -1,0 +1,349 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { KeyModeBadge } from '../components/KeyModeBadge';
+import Countdown from '../components/Countdown.astro';
+import { NewsFeed } from '../components/NewsFeed';
+import { articleItem, baseId, getArticles } from '../lib/articles';
+import { tournamentCard, type FeedItem } from '../lib/cards';
+import { formatDeadline, phaseAt, scheduleOf, upcomingMilestones } from '../lib/schedule';
+import { mappoolGroups, getTotalMappoolRounds } from '../data/mappools';
+import { tournaments } from '../data/tournaments';
+import { localePath, type Locale } from '../i18n';
+import { localizeGroups, localizeTournaments, type LocalizedTournament } from '../i18n/data';
+import { newsTypeLabel } from '../i18n/labels';
+import { t, tf } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const localTournaments = localizeTournaments(tournaments, locale);
+const localGroups = localizeGroups(mappoolGroups, locale);
+
+const allNews = (await getArticles(locale))
+  .map(({ entry }) => entry)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const news = allNews.filter((entry) => entry.data.category === '新闻');
+const featuredArticle =
+  news.find((entry) => entry.data.featured) ??
+  news.find((entry) => entry.data.newsType === '时事焦点') ??
+  news[0];
+const featured = featuredArticle && articleItem(featuredArticle);
+const featuredHref = featuredArticle ? localePath(locale, `/news/${baseId(featuredArticle.id)}`) : '';
+const renderedAt = Date.now();
+const tournamentItems = localTournaments.map(
+  (event): FeedItem => ({
+    kind: 'tournament',
+    category: '赛事',
+    pubDate: event.updatedAt,
+    tournament: tournamentCard(event),
+  }),
+);
+const unifiedFeed = [...allNews.map(articleItem), ...tournamentItems].sort((a, b) =>
+  b.pubDate.localeCompare(a.pubDate),
+);
+const openTournaments = localTournaments.filter((event) => phaseAt(event, renderedAt) === 'open');
+const milestones = upcomingMilestones(localTournaments, renderedAt, 5, locale);
+const milestoneStyles = {
+  deadline: 'bg-emerald-500/15 text-emerald-300',
+  start: 'bg-sky-500/15 text-sky-300',
+  end: 'bg-slate-700/60 text-slate-300',
+} as const;
+const totalRounds = getTotalMappoolRounds();
+const newsCount = news.length;
+
+const deadlineNote = (event: LocalizedTournament) =>
+  event.deadlineText ??
+  tf(locale, 'card.deadlineShort', { date: formatDeadline(event.registrationDeadline).slice(5) });
+---
+
+<BaseLayout locale={locale}>
+  <!-- Hero Section: Featured 時事焦点 + Key Metrics -->
+  <section class="mania-lanes-bg relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-br from-[#101626] via-[#0d111c] to-[#130f20] p-6 sm:p-8">
+    <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-sky-500/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-20 right-1/3 h-56 w-56 rounded-full bg-fuchsia-500/10 blur-3xl"></div>
+
+    <div class="relative grid gap-6 lg:grid-cols-12 lg:items-center">
+      <!-- Featured Spotlight -->
+      <div class="lg:col-span-8">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-rose-300 ring-1 ring-rose-400/35">
+            {newsTypeLabel(featuredArticle?.data.newsType ?? '时事焦点', locale)}
+          </span>
+          {featured?.keyMode && <KeyModeBadge mode={featured.keyMode} locale={locale} />}
+          {featuredArticle && (
+            <span class="font-mono-num text-xs text-slate-400">
+              {featuredArticle.data.pubDate.toISOString().slice(0, 10)}
+            </span>
+          )}
+        </div>
+
+        {featuredArticle && (
+          <>
+            <h1 class="mt-3 text-balance text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-[2rem]">
+              <a href={featuredHref} class="transition hover:text-sky-300">
+                {featuredArticle.data.title}
+              </a>
+            </h1>
+            <p class="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              {featuredArticle.data.summary}
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <a
+                href={featuredHref}
+                class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow-sm shadow-sky-500/20 transition hover:bg-sky-400"
+              >
+                {t(locale, 'home.readFull')}
+              </a>
+              <a
+                href={localePath(locale, '/tournaments')}
+                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/70 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-sky-400/50 hover:text-white"
+              >
+                {tf(locale, 'home.enterHall', { count: tournaments.length })}
+              </a>
+            </div>
+          </>
+        )}
+      </div>
+
+      <!-- Quick Overview Stats Panel -->
+      <div class="grid grid-cols-3 gap-2.5 lg:col-span-4 lg:grid-cols-1">
+        <a
+          href={localePath(locale, '/tournaments')}
+          class="rounded-xl border border-emerald-400/20 bg-inset/85 p-3.5 transition hover:border-emerald-400/50"
+        >
+          <div class="text-[11px] font-medium text-emerald-300">{t(locale, 'home.statOpen')}</div>
+          <div class="mt-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
+            <span class="font-mono-num text-2xl font-extrabold text-white" data-open-count>{openTournaments.length}</span>
+            <span class="text-[11px] text-slate-400">{t(locale, 'home.statOpenSub')}</span>
+          </div>
+        </a>
+
+        <a
+          href={localePath(locale, '/mappools')}
+          class="rounded-xl border border-fuchsia-400/20 bg-inset/85 p-3.5 transition hover:border-fuchsia-400/50"
+        >
+          <div class="text-[11px] font-medium text-fuchsia-300">{t(locale, 'home.statPools')}</div>
+          <div class="mt-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
+            <span class="font-mono-num text-2xl font-extrabold text-white">{totalRounds}</span>
+            <span class="text-[11px] text-slate-400">
+              {tf(locale, 'home.statPoolsSub', { count: mappoolGroups.length })}
+            </span>
+          </div>
+        </a>
+
+        <a
+          href={localePath(locale, '/news')}
+          class="rounded-xl border border-sky-400/20 bg-inset/85 p-3.5 transition hover:border-sky-400/50"
+        >
+          <div class="text-[11px] font-medium text-sky-300">{t(locale, 'home.statNews')}</div>
+          <div class="mt-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
+            <span class="font-mono-num text-2xl font-extrabold text-white">{newsCount}</span>
+            <span class="text-[11px] text-slate-400">{t(locale, 'home.statNewsSub')}</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    {milestones.length > 0 && (
+      <div class="relative mt-6 border-t border-slate-800/80 pt-4">
+        <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+          {t(locale, 'home.milestones')}
+          <span class="font-normal normal-case tracking-normal text-slate-500">
+            {t(locale, 'home.milestonesSub')}
+          </span>
+        </div>
+        <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {milestones.map((m) => (
+            <a
+              href={localePath(locale, `/tournaments/${m.slug}`)}
+              class="group rounded-xl border border-slate-800/90 bg-inset/85 px-3 py-2.5 transition hover:border-sky-400/40 hover:bg-surface-hover"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono-num text-xs font-bold text-slate-200">{m.display}</span>
+                <span class={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${milestoneStyles[m.kind]}`}>
+                  {m.label}
+                </span>
+              </div>
+              <div class="mt-1.5 flex items-center gap-1.5">
+                <KeyModeBadge mode={m.keyMode} locale={locale} />
+                <span class="truncate text-xs text-slate-300 transition group-hover:text-sky-300">
+                  {m.shortName}
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+
+  <!-- Main Portal 2-Column Layout -->
+  <section class="mt-8 grid gap-8 lg:grid-cols-12">
+    <!-- Left Column: Unified Feed (新闻 + 赛事 + 指南) -->
+    <div class="lg:col-span-8">
+      <div class="mb-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold tracking-tight text-white">{t(locale, 'home.feedTitle')}</h2>
+          <p class="mt-0.5 text-xs text-slate-400">
+            {t(locale, 'home.feedDesc')}
+          </p>
+        </div>
+        <a href={localePath(locale, '/news')} class="shrink-0 text-xs font-medium text-sky-400 hover:text-sky-300">
+          {t(locale, 'home.feedToNews')}
+        </a>
+      </div>
+
+      <NewsFeed client:load items={unifiedFeed} renderedAt={renderedAt} locale={locale} />
+    </div>
+
+    <!-- Right Sidebar: Open Registration + Community Shortcuts -->
+    <aside class="space-y-7 lg:col-span-4">
+      <!-- Open Registration Box -->
+      <div>
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="flex items-center gap-2 text-base font-bold text-white">
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            {t(locale, 'home.sidebarOpen')}
+          </h2>
+          <a href={localePath(locale, '/tournaments')} class="text-xs text-sky-400 hover:text-sky-300">
+            {t(locale, 'home.sidebarAll')}
+          </a>
+        </div>
+
+        <div class="space-y-2.5">
+          <p data-no-open hidden={openTournaments.length > 0} class="text-sm text-slate-400">
+            {t(locale, 'home.sidebarNoOpen')}
+          </p>
+          {openTournaments.map((event) => (
+            <a
+              data-registration={JSON.stringify(scheduleOf(event))}
+              href={localePath(locale, `/tournaments/${event.slug}`)}
+              class="block rounded-xl border border-slate-800/90 bg-surface/90 p-3.5 transition hover:border-emerald-400/40 hover:bg-surface-hover"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <KeyModeBadge mode={event.keyMode} locale={locale} />
+                  <span class="text-[11px] text-slate-400">{event.format}</span>
+                </div>
+                <Countdown
+                  deadline={event.registrationDeadline}
+                  locale={locale}
+                  class="shrink-0 rounded bg-emerald-500/12 px-1.5 py-0.5 font-mono-num text-[10px] font-semibold text-emerald-300"
+                />
+              </div>
+              <div class="mt-2 font-semibold text-slate-100">{event.shortName}</div>
+              <div class="mt-1 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                <span class="truncate">{event.rankRange}</span>
+                <span class="shrink-0 font-mono-num text-emerald-300">{deadlineNote(event)}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Community Quick Links -->
+      <div>
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-base font-bold text-white">{t(locale, 'home.sidebarCommunity')}</h2>
+        </div>
+
+        <div class="space-y-2.5">
+          <a
+            href="https://osu.ppy.sh/community/forums/55"
+            target="_blank"
+            rel="noreferrer"
+            class="group block rounded-xl border border-slate-800/90 bg-surface/90 p-4 transition hover:border-sky-400/45 hover:bg-surface-hover"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-slate-100 transition group-hover:text-sky-300">
+                {t(locale, 'home.forumTitle')}
+              </span>
+              <span class="text-xs text-slate-400 transition group-hover:text-sky-300">↗</span>
+            </div>
+            <p class="mt-1 text-xs text-slate-400">
+              {t(locale, 'home.forumDesc')}
+            </p>
+          </a>
+
+          <a
+            href="https://osumania-ladder.pages.dev/"
+            target="_blank"
+            rel="noreferrer"
+            class="group block rounded-xl border border-slate-800/90 bg-surface/90 p-4 transition hover:border-fuchsia-400/45 hover:bg-surface-hover"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-slate-100 transition group-hover:text-fuchsia-300">
+                {t(locale, 'home.ladderTitle')}
+              </span>
+              <span class="shrink-0 text-xs text-slate-400 transition group-hover:text-fuchsia-300">
+                ↗
+              </span>
+            </div>
+            <p class="mt-1 text-xs text-slate-400">
+              {t(locale, 'home.ladderDesc')}
+            </p>
+          </a>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Latest Mappools Showcase Strip -->
+  <section class="mt-12">
+    <div class="mb-4 flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-bold tracking-tight text-white">{t(locale, 'home.poolsTitle')}</h2>
+        <p class="mt-0.5 text-xs text-slate-400">{t(locale, 'home.poolsDesc')}</p>
+      </div>
+      <a href={localePath(locale, '/mappools')} class="text-xs font-medium text-sky-400 hover:text-sky-300">
+        {tf(locale, 'home.poolsAll', { count: localGroups.length })}
+      </a>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2">
+      {localGroups.slice(0, 4).map((group) => {
+        const latestRound = group.rounds[0];
+        if (!latestRound) return null;
+        return (
+          <a
+            href={localePath(locale, `/mappools/${group.tournamentSlug}`)}
+            class="group rounded-2xl border border-slate-800/90 bg-surface/90 p-5 transition hover:-translate-y-0.5 hover:border-fuchsia-400/40 hover:bg-surface-hover"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <KeyModeBadge mode={group.keyMode} size="md" locale={locale} />
+                <span class="rounded bg-fuchsia-500/15 px-2 py-0.5 font-mono-num text-[11px] font-bold text-fuchsia-300 ring-1 ring-fuchsia-400/35">
+                  {tf(locale, 'home.roundPosts', { count: group.rounds.length })}
+                </span>
+              </div>
+              <span class="font-mono-num text-xs text-emerald-300">
+                {group.rounds.some((r) => r.download.url)
+                  ? t(locale, 'home.poolReady')
+                  : t(locale, 'home.poolDetail')}
+              </span>
+            </div>
+            <h3 class="mt-3 text-base font-bold text-white transition group-hover:text-sky-300">
+              {group.tournamentName}
+            </h3>
+            <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-400">
+              {group.summary}
+            </p>
+            <div class="mt-4 flex items-center justify-between border-t border-slate-800/70 pt-3 text-xs">
+              <span class="font-mono-num text-slate-400">
+                {tf(locale, 'home.latestRound', { name: latestRound.roundName })}
+              </span>
+              <span class="font-medium text-fuchsia-300 group-hover:text-fuchsia-200">
+                {t(locale, 'home.viewRoundPost')}
+              </span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

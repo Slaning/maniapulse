@@ -1,31 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { NewsArchive } from '../../components/NewsArchive';
-import { articleItem } from '../../lib/articles';
-
-const newsOnly = (await getCollection('news'))
-  .filter((entry) => entry.data.category === '新闻')
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-
-const items = newsOnly.map(articleItem);
+import News from '../../views/News.astro';
 ---
 
-<BaseLayout
-  title="新闻 — ManiaPulse"
-  description="osu!mania 赛事新闻周报、时事焦点与社区动态。"
->
-  <div class="mb-6">
-    <span class="font-mono-num text-xs font-semibold uppercase tracking-wider text-sky-400">
-      News Channel
-    </span>
-    <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-      新闻
-    </h1>
-    <p class="mt-1.5 text-sm text-slate-400">
-      汇集 osu!mania 新闻周报、赛事时事焦点与其他新闻动态。
-    </p>
-  </div>
-
-  <NewsArchive client:load items={items} renderedAt={Date.now()} />
-</BaseLayout>
+<News locale="zh" />

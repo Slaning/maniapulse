@@ -1,0 +1,122 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { KeyModeBadge } from '../components/KeyModeBadge';
+import ArticleToc from '../components/ArticleToc.astro';
+import ArticlePager from '../components/ArticlePager.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
+import { baseId, getArticles, linkedTournaments } from '../lib/articles';
+import { localePath, type Locale } from '../i18n';
+import { localizeTournament } from '../i18n/data';
+import { t, tf } from '../i18n/ui';
+
+type Entry = CollectionEntry<'news'>;
+
+interface Props {
+  locale: Locale;
+  entry: Entry;
+}
+
+const { locale, entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const linked = linkedTournaments(entry).map((event) => localizeTournament(event, locale));
+
+// Siblings stay inside /guides so the two channels never cross-link.
+const siblings = (await getArticles(locale))
+  .map(({ entry: sibling }) => sibling)
+  .filter((sibling) => sibling.data.category === '指南')
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const position = siblings.findIndex((sibling) => baseId(sibling.id) === baseId(entry.id));
+const toLink = (sibling: Entry) => ({
+  href: localePath(locale, `/guides/${baseId(sibling.id)}`),
+  title: sibling.data.title,
+  date: sibling.data.pubDate.toISOString().slice(0, 10),
+});
+const prev = position >= 0 && siblings[position + 1] ? toLink(siblings[position + 1]) : undefined;
+const next = position > 0 ? toLink(siblings[position - 1]) : undefined;
+---
+
+<BaseLayout
+  locale={locale}
+  title={tf(locale, 'guides.articleTitle', { title: entry.data.title })}
+  description={entry.data.summary}
+>
+  <ReadingProgress />
+
+  <div class="mx-auto max-w-6xl">
+    <div class="mb-5">
+      <a href={localePath(locale, '/guides')} class="text-xs font-medium text-slate-400 hover:text-amber-300">
+        {t(locale, 'guides.back')}
+      </a>
+    </div>
+
+    <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_232px] lg:items-start lg:gap-10">
+      <aside class="mb-6 lg:order-2 lg:mb-0 lg:sticky lg:top-24">
+        <ArticleToc items={tocItems} locale={locale} />
+      </aside>
+
+      <article class="min-w-0 max-w-3xl lg:order-1">
+        <header class="border-b border-slate-800/90 pb-6">
+          <div class="flex flex-wrap items-center gap-2">
+            {entry.data.keyMode && <KeyModeBadge mode={entry.data.keyMode} size="md" locale={locale} />}
+            <span class="rounded bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300 ring-1 ring-amber-400/35">
+              {t(locale, 'guides.badge')}
+            </span>
+            <span class="font-mono-num text-xs text-slate-400">
+              {entry.data.pubDate.toISOString().slice(0, 10)}
+            </span>
+            <span class="text-slate-600">·</span>
+            <span class="text-xs text-slate-400">{entry.data.author}</span>
+            <span class="text-slate-600">·</span>
+            <span class="text-xs text-slate-400">
+              {tf(locale, 'article.readTime', { time: entry.data.readTime })}
+            </span>
+          </div>
+
+          <h1 class="mt-4 text-2xl font-extrabold leading-snug tracking-tight text-white sm:text-3xl">
+            {entry.data.title}
+          </h1>
+          <p class="mt-3 text-base leading-relaxed text-slate-400">{entry.data.summary}</p>
+
+          {entry.data.tags.length > 0 && (
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              {entry.data.tags.map((tag) => (
+                <span class="rounded-md bg-slate-800/80 px-2 py-0.5 text-xs text-slate-400">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          )}
+        </header>
+
+        {linked.map((linkedTournament) => (
+          <a
+            href={localePath(locale, `/tournaments/${linkedTournament.slug}`)}
+            class="mt-6 flex items-center justify-between gap-4 rounded-xl border border-amber-400/25 bg-amber-500/[0.07] p-4 transition hover:border-amber-400/50"
+          >
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                {t(locale, 'article.linkedTournament')}
+              </div>
+              <div class="mt-0.5 font-bold text-white">{linkedTournament.name}</div>
+              <div class="mt-0.5 text-xs text-slate-400">
+                {linkedTournament.format} · {linkedTournament.rankRange}
+              </div>
+            </div>
+            <span class="shrink-0 text-xs font-semibold text-amber-300">
+              {t(locale, 'article.openTournament')}
+            </span>
+          </a>
+        ))}
+
+        <div class="article-prose mt-7" data-article-body>
+          <Content />
+        </div>
+
+        <ArticlePager prev={prev} next={next} accent="amber" locale={locale} />
+      </article>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,5 +1,9 @@
 import { ArrowUpRight, Calendar, Clock, Flame, Newspaper, Tag } from 'lucide-react';
 import type { ArticleFeedItem, NewsSubType } from '../lib/articles';
+import type { Locale } from '../i18n';
+import { localePath } from '../i18n';
+import { categoryLabel, newsTypeLabel } from '../i18n/labels';
+import { t } from '../i18n/ui';
 import { RankBadge } from './RankBadge';
 import { StatusBadge } from './StatusBadge';
 import { KeyModeBadge } from './KeyModeBadge';
@@ -20,11 +24,12 @@ interface Props {
   item: ArticleFeedItem;
   phase?: Phase;
   archive?: boolean;
+  locale: Locale;
 }
-export function ArticleCard({ item, phase, archive }: Props) {
+export function ArticleCard({ item, phase, archive, locale }: Props) {
   const Heading = archive ? 'h2' : 'h3';
   const isWeekly = item.newsType === '新闻周报';
-  const articleHref = item.category === '指南' ? `/guides/${item.id}` : `/news/${item.id}`;
+  const articleHref = localePath(locale, item.category === '指南' ? `/guides/${item.id}` : `/news/${item.id}`);
 
   return (
     <a
@@ -38,26 +43,26 @@ export function ArticleCard({ item, phase, archive }: Props) {
               className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium ring-1 ${newsTypeColors['新闻周报']}`}
             >
               <Newspaper className="h-3 w-3" />
-              新闻周报
+              {newsTypeLabel('新闻周报', locale)}
             </span>
           ) : (
             <>
-              {item.keyMode && <KeyModeBadge mode={item.keyMode} />}
+              {item.keyMode && <KeyModeBadge mode={item.keyMode} locale={locale} />}
               {item.newsType ? (
                 <span
                   className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium ring-1 ${newsTypeColors[item.newsType]}`}
                 >
                   {item.newsType === '时事焦点' && <Flame className="h-3 w-3" />}
-                  {item.newsType}
+                  {newsTypeLabel(item.newsType, locale)}
                 </span>
               ) : (
                 <span
                   className={`inline-flex items-center rounded px-2 py-0.5 text-[11px] font-medium ring-1 ${categoryColors[item.category]}`}
                 >
-                  {item.category}
+                  {categoryLabel(item.category, locale)}
                 </span>
               )}
-              {phase && <StatusBadge status={phase} />}
+              {phase && <StatusBadge status={phase} locale={locale} />}
               {!archive && <RankBadge rank={item.rankTier} />}
             </>
           )}
@@ -68,7 +73,7 @@ export function ArticleCard({ item, phase, archive }: Props) {
         </div>
 
         <span className="inline-flex items-center gap-1 text-xs text-slate-400 transition group-hover:text-sky-400">
-          阅读全文
+          {t(locale, 'card.readFull')}
           <ArrowUpRight className="h-3.5 w-3.5" />
         </span>
       </div>

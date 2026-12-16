@@ -1,8 +1,8 @@
-import type { Tournament } from '../types/tournament';
+import type { LocalizedTournament } from '../i18n/data';
 import { poolsBySlug } from '../data/mappools';
 import type { ArticleFeedItem } from './articles';
 
-export function tournamentCard(t: Tournament) {
+export function tournamentCard(t: LocalizedTournament) {
   const { highlights, skillFocus, prizePool, links, ...card } = t;
   const { forum, wiki, sheet, qq, regForm } = links;
   return { ...card, links: { forum, wiki, sheet, qq, regForm }, hasPool: poolsBySlug.has(t.slug) };

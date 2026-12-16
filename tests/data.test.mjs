@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { globSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { phaseAt, formatDeadline, filterStatus } from '../src/lib/schedule.ts';
 import { validSlug, validDate, validLink, tournamentErrors } from '../src/lib/validation.ts';
 import { poolSummary } from '../src/lib/mappools.ts';
+import { localizeTournament } from '../src/i18n/data.ts';
+import { tournamentEn } from '../src/i18n/en/tournaments.ts';
+import { mappoolEn } from '../src/i18n/en/mappools.ts';
 
 async function load(pattern) {
   const paths = globSync(pattern);
@@ -118,4 +121,74 @@ test('图池、轮次、下载状态和谱面数据', (ctx) => {
       }
     }
   }
+});
+
+const CJK = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+
+test('英文覆盖层只覆盖已存在的赛事与图池，且不含中文', () => {
+  const slugs = new Set(tournaments.map((t) => t.slug));
+  for (const [slug, text] of Object.entries(tournamentEn)) {
+    assert.ok(slugs.has(slug), slug);
+    for (const value of [
+      text.format,
+      text.rankRange,
+      text.summary,
+      text.prizePool,
+      text.deadlineText,
+      ...text.highlights,
+    ]) {
+      if (value != null) assert.doesNotMatch(value, CJK, slug);
+    }
+  }
+  const groups = new Map(pools.map((g) => [g.tournamentSlug, g]));
+  for (const [slug, text] of Object.entries(mappoolEn)) {
+    const group = groups.get(slug);
+    assert.ok(group, slug);
+    assert.doesNotMatch(text.summary, CJK, slug);
+    for (const [roundSlug, round] of Object.entries(text.rounds ?? {})) {
+      const path = slug + '/' + roundSlug;
+      assert.ok(
+        group.rounds.some((r) => r.roundSlug === roundSlug),
+        path,
+      );
+      for (const value of [round.roundName, round.summary]) {
+        if (value != null) assert.doesNotMatch(value, CJK, path);
+      }
+    }
+  }
+});
+
+test('英文文案只替换文案，机器可读字段保持不变', () => {
+  for (const t of tournaments) {
+    const en = localizeTournament(t, 'en');
+    for (const key of [
+      'slug',
+      'name',
+      'shortName',
+      'keyMode',
+      'status',
+      'statusOverride',
+      'rankTier',
+      'skillFocus',
+      'region',
+      'registrationDeadline',
+      'startDate',
+      'endDate',
+      'updatedAt',
+      'accentColor',
+      'host',
+    ]) {
+      assert.deepEqual(en[key], t[key], t.slug + '.' + key);
+    }
+    assert.deepEqual(en.links, t.links, t.slug + '.links');
+    if (tournamentEn[t.slug]) assert.notEqual(en.summary, t.summary, t.slug);
+    assert.equal(localizeTournament(t, 'zh'), t, t.slug);
+  }
+});
+
+test('英文文章都有同名中文原稿', () => {
+  const zh = new Set(globSync('src/content/news/*.md').map((path) => basename(path)));
+  const en = globSync('src/content/news/en/*.md');
+  assert.ok(en.length);
+  for (const path of en) assert.ok(zh.has(basename(path)), path);
 });

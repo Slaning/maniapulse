@@ -1,0 +1,15 @@
+---
+import MappoolGroup from '../../../views/MappoolGroup.astro';
+import { mappoolGroupPaths } from '../../../lib/routes';
+import type { TournamentMappoolGroup } from '../../../types/mappool';
+
+export const getStaticPaths = () => mappoolGroupPaths();
+
+interface Props {
+  group: TournamentMappoolGroup;
+}
+
+const { group } = Astro.props;
+---
+
+<MappoolGroup locale="en" group={group} />

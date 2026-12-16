@@ -1,22 +1,10 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { KeyModeBadge } from '../../components/KeyModeBadge';
-import { StatusBadge } from '../../components/StatusBadge';
-import { articleItem, linkedTournaments } from '../../lib/articles';
-import LiveStatus from '../../components/LiveStatus.astro';
-import ArticleToc from '../../components/ArticleToc.astro';
-import ArticlePager from '../../components/ArticlePager.astro';
-import ReadingProgress from '../../components/ReadingProgress.astro';
+import type { CollectionEntry } from 'astro:content';
+import NewsArticle from '../../views/NewsArticle.astro';
+import { newsArticlePaths } from '../../lib/routes';
 
 export async function getStaticPaths() {
-  const entries = (await getCollection('news')).filter(
-    (entry) => entry.data.category === '新闻',
-  );
-  return entries.map((entry) => ({
-    params: { id: entry.id },
-    props: { entry },
-  }));
+  return newsArticlePaths('zh');
 }
 
 interface Props {
@@ -24,116 +12,6 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { Content, headings } = await render(entry);
-const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
-
-const isWeekly = entry.data.newsType === '新闻周报';
-
-const linked = linkedTournaments(entry);
-const item = articleItem(entry);
-
-// Siblings stay inside /news so the two channels never cross-link.
-const siblings = (await getCollection('news'))
-  .filter((e) => e.data.category === '新闻')
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const position = siblings.findIndex((e) => e.id === entry.id);
-const toLink = (e: CollectionEntry<'news'>) => ({
-  href: `/news/${e.id}`,
-  title: e.data.title,
-  date: e.data.pubDate.toISOString().slice(0, 10),
-});
-const prev = position >= 0 && siblings[position + 1] ? toLink(siblings[position + 1]) : undefined;
-const next = position > 0 ? toLink(siblings[position - 1]) : undefined;
 ---
 
-<BaseLayout title={`${entry.data.title} — ManiaPulse`} description={entry.data.summary}>
-  <ReadingProgress />
-
-  <div class="mx-auto max-w-6xl">
-    <div class="mb-5">
-      <a href="/news" class="text-xs font-medium text-slate-400 hover:text-sky-300">
-        ← 返回新闻列表
-      </a>
-    </div>
-
-    <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_232px] lg:items-start lg:gap-10">
-      <aside class="mb-6 lg:order-2 lg:mb-0 lg:sticky lg:top-24">
-        <ArticleToc items={tocItems} />
-      </aside>
-
-      <article class="min-w-0 max-w-3xl lg:order-1">
-        <header class="border-b border-slate-800/90 pb-6">
-          <div class="flex flex-wrap items-center gap-2">
-            {isWeekly ? (
-              <span class="rounded bg-sky-500/15 px-2.5 py-0.5 text-xs font-semibold text-sky-300 ring-1 ring-sky-400/35">
-                新闻周报
-              </span>
-            ) : (
-              <>
-                {item.keyMode && <KeyModeBadge mode={item.keyMode} size="md" />}
-                <span
-                  class:list={[
-                    'rounded px-2 py-0.5 text-xs font-semibold ring-1',
-                    entry.data.newsType === '时事焦点'
-                      ? 'bg-rose-500/15 text-rose-300 ring-rose-400/35'
-                      : 'bg-sky-500/15 text-sky-300 ring-sky-400/30',
-                  ]}
-                >
-                  {entry.data.newsType ?? entry.data.category}
-                </span>
-                {item.schedule && <LiveStatus schedule={item.schedule} />}
-                {item.tournamentStatus && <StatusBadge status={item.tournamentStatus} />}
-              </>
-            )}
-            <span class="font-mono-num text-xs text-slate-400">
-              {entry.data.pubDate.toISOString().slice(0, 10)}
-            </span>
-            <span class="text-slate-600">·</span>
-            <span class="text-xs text-slate-400">{entry.data.author}</span>
-            <span class="text-slate-600">·</span>
-            <span class="text-xs text-slate-400">预计阅读 {entry.data.readTime}</span>
-          </div>
-
-          <h1 class="mt-4 text-2xl font-extrabold leading-snug tracking-tight text-white sm:text-3xl">
-            {entry.data.title}
-          </h1>
-          <p class="mt-3 text-base leading-relaxed text-slate-400">{entry.data.summary}</p>
-
-          {!isWeekly && entry.data.tags.length > 0 && (
-            <div class="mt-4 flex flex-wrap gap-1.5">
-              {entry.data.tags.map((tag) => (
-                <span class="rounded-md bg-slate-800/80 px-2 py-0.5 text-xs text-slate-400">
-                  #{tag}
-                </span>
-              ))}
-            </div>
-          )}
-        </header>
-
-        {linked.map(linkedTournament => (
-          <a
-            href={`/tournaments/${linkedTournament.slug}`}
-            class="mt-6 flex items-center justify-between gap-4 rounded-xl border border-sky-400/25 bg-sky-500/[0.07] p-4 transition hover:border-sky-400/50"
-          >
-            <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">
-                关联赛事专题
-              </div>
-              <div class="mt-0.5 font-bold text-white">{linkedTournament.name}</div>
-              <div class="mt-0.5 text-xs text-slate-400">
-                {linkedTournament.format} · {linkedTournament.rankRange}
-              </div>
-            </div>
-            <span class="shrink-0 text-xs font-semibold text-sky-300">进入赛事页 →</span>
-          </a>
-        ))}
-
-        <div class="article-prose mt-7" data-article-body>
-          <Content />
-        </div>
-
-        <ArticlePager prev={prev} next={next} />
-      </article>
-    </div>
-  </div>
-</BaseLayout>
+<NewsArticle locale="zh" entry={entry} />

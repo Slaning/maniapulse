@@ -1,4 +1,5 @@
-import type { CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import type { Locale } from '../i18n/index.ts';
 import type { KeyMode, RankTier, TournamentStatus } from '../types/tournament';
 import { tournamentsBySlug } from '../data/tournaments';
 import { scheduleOf, type Schedule } from './schedule';
@@ -22,6 +23,38 @@ export interface ArticleFeedItem {
   tags: string[];
 }
 
+/** English translations live under en/ and share the file name of their Chinese source. */
+export function baseId(id: string): string {
+  return id.startsWith('en/') ? id.slice(3) : id;
+}
+
+export interface LocalizedEntry {
+  entry: Entry;
+  /** False when the requested language falls back to the Chinese source. */
+  translated: boolean;
+}
+
+/**
+ * All articles in one language. The Chinese files are the source of truth; an English
+ * file with the same name replaces it, anything else falls back to Chinese.
+ */
+export async function getArticles(locale: Locale): Promise<LocalizedEntry[]> {
+  const all = await getCollection('news');
+  const source = all.filter((entry) => entry.data.lang === 'zh');
+  const translations = new Map(
+    all.filter((entry) => entry.data.lang === 'en').map((entry) => [baseId(entry.id), entry]),
+  );
+  for (const id of translations.keys()) {
+    if (!source.some((entry) => entry.id === id)) {
+      throw new Error(`英文文章 en/${id} 没有对应的中文原文`);
+    }
+  }
+  return source.map((entry) => {
+    const translated = locale === 'zh' ? entry : translations.get(entry.id);
+    return { entry: translated ?? entry, translated: locale === 'zh' || Boolean(translated) };
+  });
+}
+
 export function relatedSlugs(data: Entry['data']) {
   return [...new Set([...(data.tournamentSlug ? [data.tournamentSlug] : []), ...data.tournamentSlugs])];
 }
@@ -40,7 +73,7 @@ export function articleItem(entry: Entry): ArticleFeedItem {
   const linked = linkedTournaments(entry);
   const base: ArticleFeedItem = {
     kind: 'article',
-    id: entry.id,
+    id: baseId(entry.id),
     title,
     summary,
     pubDate: pubDate.toISOString().slice(0, 10),

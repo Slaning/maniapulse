@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { NewsArchive } from '../components/NewsArchive';
+import { articleItem, getArticles } from '../lib/articles';
+import type { Locale } from '../i18n';
+import { t } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const newsOnly = (await getArticles(locale))
+  .map(({ entry }) => entry)
+  .filter((entry) => entry.data.category === '新闻')
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const items = newsOnly.map(articleItem);
+---
+
+<BaseLayout
+  locale={locale}
+  title={t(locale, 'news.pageTitle')}
+  description={t(locale, 'news.pageDescription')}
+>
+  <div class="mb-6">
+    <span class="font-mono-num text-xs font-semibold uppercase tracking-wider text-sky-400">
+      {t(locale, 'news.eyebrow')}
+    </span>
+    <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+      {t(locale, 'news.title')}
+    </h1>
+    <p class="mt-1.5 text-sm text-slate-400">
+      {t(locale, 'news.description')}
+    </p>
+  </div>
+
+  <NewsArchive client:load items={items} renderedAt={Date.now()} locale={locale} />
+</BaseLayout>

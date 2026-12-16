@@ -1,14 +1,16 @@
 ---
-import { countdownText } from '../lib/schedule';
+import type { Locale } from '../i18n';
+import { countdownText } from '../i18n/labels';
 
 interface Props {
   deadline: string;
+  locale: Locale;
   class?: string;
 }
 
-const { deadline, class: className = '' } = Astro.props;
+const { deadline, locale, class: className = '' } = Astro.props;
 // Rendered at build time; BaseLayout refreshes it every minute from the same helper.
-const initial = countdownText(deadline, Date.now());
+const initial = countdownText(deadline, Date.now(), locale);
 ---
 
 {initial && <span data-countdown={deadline} class={className}>{initial}</span>}

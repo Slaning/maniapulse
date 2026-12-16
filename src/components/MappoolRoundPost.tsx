@@ -9,9 +9,12 @@ import {
   Music,
 } from 'lucide-react';
 import type { BeatmapEntry, SlotCategory } from '../types/mappool';
+import type { Locale } from '../i18n';
+import { t, tf } from '../i18n/ui';
 
 interface Props {
   maps: BeatmapEntry[];
+  locale: Locale;
 }
 
 const slotStyles: Record<SlotCategory, { badge: string; bar: string; label: string }> = {
@@ -102,7 +105,7 @@ function BeatmapCover({ beatmapsetId }: { beatmapsetId: number }) {
   );
 }
 
-export function MappoolRoundPost({ maps }: Props) {
+export function MappoolRoundPost({ maps, locale }: Props) {
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | SlotCategory>('ALL');
 
   const visibleMaps = useMemo(() => {
@@ -140,19 +143,19 @@ export function MappoolRoundPost({ maps }: Props) {
       <div className="rounded-xl border border-slate-800/90 bg-panel/95 p-4">
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           <div className="rounded-lg border border-slate-800/80 bg-inset px-3 py-2.5">
-            <div className="text-[11px] text-slate-400">谱面数</div>
+            <div className="text-[11px] text-slate-400">{t(locale, 'round.maps')}</div>
             <div className="mt-0.5 font-mono-num text-lg font-extrabold text-white">
               {stats.count}
             </div>
           </div>
           <div className="rounded-lg border border-slate-800/80 bg-inset px-3 py-2.5">
-            <div className="text-[11px] text-slate-400">平均 SR</div>
+            <div className="text-[11px] text-slate-400">{t(locale, 'round.avgSr')}</div>
             <div className="mt-0.5 font-mono-num text-lg font-extrabold text-amber-300">
               {stats.srAvg !== undefined ? stats.srAvg.toFixed(2) : '—'}
             </div>
           </div>
           <div className="rounded-lg border border-slate-800/80 bg-inset px-3 py-2.5">
-            <div className="text-[11px] text-slate-400">SR 区间</div>
+            <div className="text-[11px] text-slate-400">{t(locale, 'round.srRange')}</div>
             <div className="mt-0.5 font-mono-num text-sm font-bold text-slate-200">
               {stats.srMin !== undefined && stats.srMax !== undefined
                 ? `${stats.srMin.toFixed(2)} – ${stats.srMax.toFixed(2)}`
@@ -160,7 +163,7 @@ export function MappoolRoundPost({ maps }: Props) {
             </div>
           </div>
           <div className="rounded-lg border border-slate-800/80 bg-inset px-3 py-2.5">
-            <div className="text-[11px] text-slate-400">平均 BPM</div>
+            <div className="text-[11px] text-slate-400">{t(locale, 'round.avgBpm')}</div>
             <div className="mt-0.5 font-mono-num text-lg font-extrabold text-sky-300">
               {stats.bpmAvg !== undefined ? Math.round(stats.bpmAvg) : '—'}
             </div>
@@ -169,14 +172,16 @@ export function MappoolRoundPost({ maps }: Props) {
 
         {usedTiers.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-800/80 pt-3 text-[11px] text-slate-400">
-            <span className="font-semibold uppercase tracking-wider text-slate-500">SR 色条</span>
+            <span className="font-semibold uppercase tracking-wider text-slate-500">
+              {t(locale, 'round.srLegend')}
+            </span>
             {usedTiers.map((tier) => (
               <span key={tier.label} className="inline-flex items-center gap-1.5">
                 <span className={`h-1.5 w-4 rounded-full ${tier.bar}`} />
                 <span className="font-mono-num">{tier.label}</span>
               </span>
             ))}
-            <span className="text-slate-500">· 条长相对 8.00 星</span>
+            <span className="text-slate-500">{t(locale, 'round.srScale')}</span>
           </div>
         )}
       </div>
@@ -192,7 +197,7 @@ export function MappoolRoundPost({ maps }: Props) {
               : 'bg-slate-800/70 text-slate-300 hover:bg-slate-800'
           }`}
         >
-          全部谱面 ({maps.length})
+          {tf(locale, 'round.allMaps', { count: maps.length })}
         </button>
         {(['RC', 'LN', 'HB', 'EX', 'SV', 'HR', 'ST', 'TB'] as const).map((cat) => {
           const count = maps.filter((m) => m.category === cat).length;
@@ -208,7 +213,7 @@ export function MappoolRoundPost({ maps }: Props) {
                   : 'bg-slate-800/60 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
               }`}
             >
-              {slotStyles[cat].label} ({count})
+              {cat === 'ST' ? t(locale, 'round.slotStage') : slotStyles[cat].label} ({count})
             </button>
           );
         })}
@@ -259,7 +264,7 @@ export function MappoolRoundPost({ maps }: Props) {
                       {m.isCustom && (
                         <span className="inline-flex items-center gap-1 rounded bg-fuchsia-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-fuchsia-300 ring-1 ring-fuchsia-400/30">
                           <Sparkles className="h-3 w-3" />
-                          Custom / 焦点曲
+                          {t(locale, 'round.custom')}
                         </span>
                       )}
                     </div>
@@ -275,7 +280,8 @@ export function MappoolRoundPost({ maps }: Props) {
                         <>
                           <span className="text-slate-600">·</span>
                           <span>
-                            谱师: <span className="text-sky-300/90">{m.mapper}</span>
+                            {t(locale, 'round.mapper')}{' '}
+                            <span className="text-sky-300/90">{m.mapper}</span>
                           </span>
                         </>
                       )}
@@ -307,7 +313,7 @@ export function MappoolRoundPost({ maps }: Props) {
                       </div>
                     )}
                     {m.length && (
-                      <div className="flex items-center gap-1 text-slate-300" title="时长">
+                      <div className="flex items-center gap-1 text-slate-300" title={t(locale, 'round.length')}>
                         <Clock3 className="h-3.5 w-3.5 text-slate-400" />
                         <span>{m.length}</span>
                       </div>
@@ -327,7 +333,7 @@ export function MappoolRoundPost({ maps }: Props) {
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 rounded-lg border border-sky-400/30 bg-sky-500/10 px-2.5 py-1.5 text-[11px] font-medium text-sky-300 transition hover:bg-sky-500/20"
                     >
-                      谱面页 <ExternalLink className="h-3 w-3" />
+                      {t(locale, 'round.beatmapPage')} <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                 </div>

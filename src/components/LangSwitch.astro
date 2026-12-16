@@ -1,0 +1,90 @@
+---
+import { locales, localeMeta, switchPath, type Locale } from '../i18n';
+import { t } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  pathname: string;
+}
+
+const { locale, pathname } = Astro.props;
+const options = locales.map((code) => ({
+  code,
+  href: switchPath(pathname, code),
+  label: localeMeta[code].label,
+  htmlLang: localeMeta[code].htmlLang,
+  current: code === locale,
+}));
+---
+
+<details class="relative" data-lang-switch>
+  <summary
+    aria-label={t(locale, 'site.langLabel')}
+    class="flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-sky-400/50 hover:text-white [&::-webkit-details-marker]:hidden"
+  >
+    <svg
+      class="h-3.5 w-3.5 text-sky-400"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="M2 12h20"></path>
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+    </svg>
+    <span>{localeMeta[locale].label}</span>
+    <svg
+      class="h-3 w-3 text-slate-500"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6"></path>
+    </svg>
+  </summary>
+
+  <ul
+    class="absolute right-0 z-50 mt-2 w-36 overflow-hidden rounded-xl border border-slate-700/80 bg-surface p-1 shadow-xl shadow-black/40"
+    aria-label={t(locale, 'site.langLabel')}
+  >
+    {options.map((option) => (
+      <li>
+        <a
+          href={option.href}
+          hreflang={option.htmlLang}
+          lang={option.htmlLang}
+          aria-current={option.current ? 'true' : undefined}
+          class:list={[
+            'flex items-center justify-between rounded-lg px-3 py-2 text-xs transition',
+            option.current
+              ? 'bg-sky-400/12 font-semibold text-sky-300'
+              : 'text-slate-300 hover:bg-slate-800/70 hover:text-white',
+          ]}
+        >
+          <span>{option.label}</span>
+          {option.current && <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>
+
+<script>
+  const switches = document.querySelectorAll<HTMLDetailsElement>('[data-lang-switch]');
+  document.addEventListener('click', (event) => {
+    switches.forEach((el) => {
+      if (el.open && !el.contains(event.target as Node)) el.open = false;
+    });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') switches.forEach((el) => (el.open = false));
+  });
+</script>

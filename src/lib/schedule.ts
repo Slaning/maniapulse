@@ -1,4 +1,6 @@
 import type { KeyMode, Tournament, TournamentStatus } from '../types/tournament';
+import type { Locale } from '../i18n/index.ts';
+import { milestoneLabel } from '../i18n/labels.ts';
 
 export type Schedule = Pick<
   Tournament,
@@ -37,14 +39,6 @@ export function formatDeadline(value: string) {
   return new Date(ms + 8 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
 }
 
-export const statusLabels: Record<Phase, string> = {
-  ongoing: '进行中',
-  finished: '已结束',
-  open: '选手报名中',
-  upcoming: '未开放选手报名',
-  closed: '报名已截止，待开赛',
-};
-
 /* ---------- Schedule stage bar ---------- */
 
 export type PhaseStep = 'open' | 'closed' | 'ongoing' | 'finished';
@@ -64,24 +58,6 @@ export function phaseBarStates(phase: Phase): Record<PhaseStep, StepState> {
   return states;
 }
 
-/* ---------- Registration countdown ---------- */
-
-/** Returns an empty string when the deadline is not a real timestamp (e.g. 待公布). */
-export function countdownText(deadline: string, now: number): string {
-  if (!deadline.includes('T')) return '';
-  const target = Date.parse(deadline);
-  if (!Number.isFinite(target)) return '';
-  const diff = target - now;
-  if (diff <= 0) return '报名已截止';
-  const minutes = Math.floor(diff / 60000);
-  const days = Math.floor(minutes / 1440);
-  const hours = Math.floor((minutes % 1440) / 60);
-  const mins = minutes % 60;
-  if (days > 0) return `还剩 ${days} 天 ${hours} 小时`;
-  if (hours > 0) return `还剩 ${hours} 小时 ${mins} 分`;
-  return `还剩 ${mins} 分钟`;
-}
-
 /* ---------- Upcoming milestones ---------- */
 
 export interface Milestone {
@@ -95,29 +71,32 @@ export interface Milestone {
 }
 
 /** Next registration deadlines, starts and ends across all tournaments, soonest first. */
-export function upcomingMilestones(list: Tournament[], now: number, limit = 5): Milestone[] {
+export function upcomingMilestones(
+  list: Tournament[],
+  now: number,
+  limit = 5,
+  locale: Locale = 'zh',
+): Milestone[] {
   const items: Milestone[] = [];
   for (const t of list) {
-    const push = (
-      kind: Milestone['kind'],
-      label: string,
-      at: number,
-      display: string,
-    ) => {
+    const push = (kind: Milestone['kind'], at: number, display: string) => {
       if (!Number.isFinite(at) || at < now) return;
-      items.push({ slug: t.slug, shortName: t.shortName, keyMode: t.keyMode, kind, label, at, display });
+      items.push({
+        slug: t.slug,
+        shortName: t.shortName,
+        keyMode: t.keyMode,
+        kind,
+        label: milestoneLabel(kind, locale),
+        at,
+        display,
+      });
     };
 
     if (t.registrationDeadline.includes('T')) {
-      push(
-        'deadline',
-        '报名截止',
-        Date.parse(t.registrationDeadline),
-        formatDeadline(t.registrationDeadline).slice(5),
-      );
+      push('deadline', Date.parse(t.registrationDeadline), formatDeadline(t.registrationDeadline).slice(5));
     }
-    push('start', '开赛', Date.parse(`${t.startDate}T00:00:00Z`), t.startDate.slice(5));
-    push('end', '结束', Date.parse(`${t.endDate}T00:00:00Z`) + 86400000, t.endDate.slice(5));
+    push('start', Date.parse(`${t.startDate}T00:00:00Z`), t.startDate.slice(5));
+    push('end', Date.parse(`${t.endDate}T00:00:00Z`) + 86400000, t.endDate.slice(5));
   }
   return items.sort((a, b) => a.at - b.at).slice(0, limit);
 }

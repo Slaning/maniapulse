@@ -8,6 +8,8 @@ const news = defineCollection({
     title: z.string(),
     summary: z.string(),
     pubDate: z.coerce.date(),
+    /** English translations live in src/content/news/en/ with the same file name. */
+    lang: z.enum(['zh', 'en']).default('zh'),
     category: z.enum(['新闻', '指南']),
     newsType: z.enum(['新闻周报', '时事焦点', '其他']).optional(),
     keyMode: z.enum(['4K', '7K', 'OTHER']).optional(),

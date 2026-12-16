@@ -1,16 +1,9 @@
 import type { ReactNode } from 'react';
-import { rankTierLabels, type RankTier } from '../types/tournament';
-import { statusLabels } from '../lib/schedule';
 
 export const modes = ['ALL', '4K', '7K', 'OTHER'] as const;
 export const ranks = ['ALL', 'open', '1000+', '5000+', '10000+'] as const;
 export const statuses = ['ALL', 'ongoing', 'finished', 'open', 'upcoming'] as const;
 export const categories = ['ALL', '新闻', '赛事', '指南'] as const;
-export const modeLabel = (value: (typeof modes)[number]) =>
-  value === 'ALL' ? '全部' : value === 'OTHER' ? '其他' : value;
-export const rankLabel = (value: 'ALL' | RankTier) => (value === 'ALL' ? '全部' : rankTierLabels[value]);
-export const statusLabel = (value: (typeof statuses)[number]) =>
-  value === 'ALL' ? '全部' : statusLabels[value];
 
 const active = {
   sky: 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-400/45',

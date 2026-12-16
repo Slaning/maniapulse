@@ -1,0 +1,15 @@
+---
+import TournamentDetail from '../../../views/TournamentDetail.astro';
+import { tournamentPaths } from '../../../lib/routes';
+import type { Tournament } from '../../../types/tournament';
+
+export const getStaticPaths = () => tournamentPaths();
+
+interface Props {
+  tournament: Tournament;
+}
+
+const { tournament } = Astro.props;
+---
+
+<TournamentDetail locale="en" tournament={tournament} />

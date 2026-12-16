@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { TournamentBoard } from '../components/TournamentBoard';
+import { tournamentCard } from '../lib/cards';
+import { tournaments } from '../data/tournaments';
+import { localePath, type Locale } from '../i18n';
+import { localizeTournaments } from '../i18n/data';
+import { t } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const cards = localizeTournaments(tournaments, locale).map(tournamentCard);
+---
+
+<BaseLayout
+  locale={locale}
+  title={t(locale, 'hall.pageTitle')}
+  description={t(locale, 'hall.pageDescription')}
+>
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <span class="font-mono-num text-xs font-semibold uppercase tracking-wider text-sky-400">
+        {t(locale, 'hall.eyebrow')}
+      </span>
+      <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+        {t(locale, 'hall.title')}
+      </h1>
+      <p class="mt-1.5 text-sm text-slate-400">
+        {t(locale, 'hall.description')}
+      </p>
+    </div>
+
+    <a
+      href={localePath(locale, '/submit')}
+      class="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/35 bg-sky-500/10 px-3.5 py-2 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20"
+    >
+      {t(locale, 'hall.submitCta')}
+    </a>
+  </div>
+
+  <TournamentBoard client:load tournaments={cards} renderedAt={Date.now()} locale={locale} />
+</BaseLayout>

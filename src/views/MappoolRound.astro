@@ -1,0 +1,205 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { KeyModeBadge } from '../components/KeyModeBadge';
+import { MappoolRoundPost } from '../components/MappoolRoundPost';
+import type { MappoolRound, TournamentMappoolGroup } from '../types/mappool';
+import { tournamentsBySlug } from '../data/tournaments';
+import { localePath, type Locale } from '../i18n';
+import { localizeGroup } from '../i18n/data';
+import { providerLabel } from '../i18n/labels';
+import { t, tf } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  group: TournamentMappoolGroup;
+  round: MappoolRound;
+}
+
+const { locale, group: source, round: sourceRound } = Astro.props;
+const group = localizeGroup(source, locale);
+const round = group.rounds.find((r) => r.roundSlug === sourceRound.roundSlug) ?? sourceRound;
+const siblingRounds = group.rounds.filter((r) => r.roundSlug !== round.roundSlug);
+const hasTournamentDetailPage = tournamentsBySlug.has(group.tournamentSlug);
+const archiveName = round.download.fileName ?? `${group.tournamentSlug}-${round.roundSlug}.zip`;
+const downloadReady = round.download.status === 'ready' && Boolean(round.download.url);
+---
+
+<BaseLayout
+  locale={locale}
+  title={tf(locale, 'mappool.roundPageTitle', {
+    tournament: group.tournamentName,
+    round: round.roundName,
+  })}
+  description={round.summary}
+>
+  <!-- Breadcrumb: 图池库 / 赛事 / 轮次 -->
+  <nav
+    class="mb-5 flex flex-wrap items-center gap-2 text-xs text-slate-400"
+    aria-label={t(locale, 'mappool.breadcrumb')}
+  >
+    <a href={localePath(locale, '/mappools')} class="hover:text-sky-300">{t(locale, 'mappool.title')}</a>
+    <span class="text-slate-600">/</span>
+    <a href={localePath(locale, `/mappools/${group.tournamentSlug}`)} class="hover:text-sky-300">
+      {group.tournamentName}
+    </a>
+    <span class="text-slate-600">/</span>
+    <span class="text-slate-200">{round.roundName}</span>
+  </nav>
+
+  <article class="space-y-6">
+    <!-- Post Header -->
+    <header class="rounded-2xl border border-slate-800/90 bg-surface/95 p-6">
+      <div class="flex flex-wrap items-center gap-2">
+        <KeyModeBadge mode={group.keyMode} size="md" locale={locale} />
+        <span class="rounded bg-fuchsia-500/15 px-2.5 py-0.5 font-mono-num text-xs font-bold text-fuchsia-300 ring-1 ring-fuchsia-400/35">
+          {round.roundShort}
+        </span>
+        <span class="font-mono-num text-xs text-slate-400">{round.publishedAt}</span>
+        <span class="text-slate-600">·</span>
+        <span class="text-xs text-slate-400">{round.author}</span>
+        {round.maps.length > 0 && (
+          <>
+            <span class="text-slate-600">·</span>
+            <span class="font-mono-num text-xs text-slate-300">
+              {tf(locale, 'mappool.mapCount', { count: round.maps.length })}
+            </span>
+          </>
+        )}
+      </div>
+
+      <h1 class="mt-3 text-2xl font-extrabold leading-snug tracking-tight text-white sm:text-3xl">
+        {tf(locale, 'mappool.roundTitle', {
+          tournament: group.tournamentName,
+          round: round.roundName,
+        })}
+      </h1>
+      <p class="mt-2.5 max-w-3xl text-sm leading-relaxed text-slate-300">{round.summary}</p>
+
+      <!-- One-Click Download Banner -->
+      <div class="mt-5 flex flex-col gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/[0.07] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-sm font-bold text-emerald-300">
+            <span>{round.download.label}</span>
+            {round.download.fileSize && (
+              <span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono-num text-[11px] font-medium text-emerald-200">
+                {round.download.fileSize}
+              </span>
+            )}
+            <span class="rounded bg-slate-900/80 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+              {providerLabel(round.download.provider, locale)}
+            </span>
+          </div>
+          <p class="mt-1 font-mono-num text-xs text-slate-400">
+            {downloadReady
+              ? tf(locale, 'mappool.archiveLabel', { file: archiveName })
+              : round.collectorUrl
+                ? t(locale, 'mappool.noDirectLink')
+                : t(locale, 'mappool.linkPending')}
+          </p>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
+          {downloadReady ? (
+            <a
+              href={round.download.url}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 shadow-sm shadow-emerald-500/20 transition hover:bg-emerald-300"
+            >
+              {t(locale, 'mappool.downloadPackNow')}
+            </a>
+          ) : (
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-slate-900/80 px-3.5 py-2 text-xs font-medium text-emerald-300/80">
+              {t(locale, 'mappool.pendingBadge')}
+            </span>
+          )}
+
+          {round.download.viewUrl && (
+            <a
+              href={round.download.viewUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-400/50 hover:text-emerald-300"
+            >
+              {t(locale, 'mappool.drivePage')}
+            </a>
+          )}
+
+          {round.collectorUrl && (
+            <a
+              href={round.collectorUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/50 hover:text-sky-300"
+            >
+              {t(locale, 'mappool.collector')}
+            </a>
+          )}
+        </div>
+      </div>
+
+      <!-- Meta Links -->
+      <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-4 text-xs">
+        <a
+          href={localePath(locale, `/mappools/${group.tournamentSlug}`)}
+          class="rounded-md border border-slate-700 bg-slate-800/60 px-3 py-1.5 text-slate-200 transition hover:border-sky-400/50 hover:text-sky-300"
+        >
+          {tf(locale, 'mappool.backToRounds', { name: group.tournamentName })}
+        </a>
+        {hasTournamentDetailPage && (
+          <a
+            href={localePath(locale, `/tournaments/${group.tournamentSlug}`)}
+            class="rounded-md border border-slate-700 bg-slate-800/60 px-3 py-1.5 text-slate-200 transition hover:border-sky-400/50 hover:text-sky-300"
+          >
+            {tf(locale, 'mappool.tournamentPage', { name: group.tournamentName })}
+          </a>
+        )}
+        {round.sourceUrl && (
+          <a
+            href={round.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="rounded-md border border-slate-700 bg-slate-800/60 px-3 py-1.5 text-slate-300 transition hover:border-sky-400/50 hover:text-white"
+          >
+            {t(locale, 'mappool.officialPage')}
+          </a>
+        )}
+      </div>
+    </header>
+
+    <!-- Interactive Beatmap List (when individual beatmaps are indexed) -->
+    {round.maps.length > 0 ? (
+      <MappoolRoundPost client:load maps={round.maps} locale={locale} />
+    ) : downloadReady && (
+      <section class="rounded-2xl border border-slate-800/90 bg-panel/95 p-6 text-sm text-slate-300">
+        <h2 class="text-base font-bold text-white">{t(locale, 'mappool.packNoteTitle')}</h2>
+        <p class="mt-2 leading-relaxed text-slate-400">
+          {t(locale, 'mappool.packNote')}
+        </p>
+      </section>
+    )}
+
+    <!-- Other Rounds in Same Tournament -->
+    {siblingRounds.length > 0 && (
+      <section class="rounded-2xl border border-slate-800/90 bg-panel/95 p-5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          {tf(locale, 'mappool.otherRounds', {
+            name: group.tournamentName,
+            count: siblingRounds.length,
+          })}
+        </h2>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {siblingRounds.map((r) => (
+            <a
+              href={localePath(locale, `/mappools/${group.tournamentSlug}/${r.roundSlug}`)}
+              class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/60 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-fuchsia-400/50 hover:text-fuchsia-300"
+            >
+              <span class="font-mono-num font-bold text-fuchsia-300">{r.roundShort}</span>
+              <span>{r.roundName}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</BaseLayout>
