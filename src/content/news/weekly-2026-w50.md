@@ -1,9 +1,10 @@
 ---
 title: "osu!mania 赛事周报 #2026-W50：4DM 2027 与 BYC 2026 报名冲刺，NMWC 2026 步入决赛周"
-summary: "本周赛事焦点速览：3 场 4K 赛事进入报名最后一周（TRC 12/12、BYC 12/15、4DM 2027 12/19 截止），NMWC 2026 迎来 Finals 决赛周，TAL4K27 启动 Staff 筹备。"
+summary: "本周赛事焦点速览：3 场 4K 赛事进入报名最后一周（按 UTC 计算，TRC 12/12、BYC 12/15、4DM 2027 12/19 截止），NMWC 2026 迎来 Finals 决赛周，TAL4K27 启动 Staff 筹备。"
 pubDate: 2026-12-10
 category: "新闻"
 newsType: "新闻周报"
+tournamentSlugs: [the-reaper-cup-2026, byc-2026, 4dm-2027, nmwc-2026, cfv4k-2nd, tal4k27]
 author: "ManiaPulse 周报组"
 featured: false
 readTime: "4 分钟"

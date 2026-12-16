@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { FolderOpen, FileText, Download, ArrowUpRight, Search, HardDrive } from 'lucide-react';
-import type { KeyMode } from '../data/tournaments';
-import type { TournamentMappoolGroup } from '../data/mappools';
+import type { KeyMode } from '../types/tournament';
+import type { PoolSummary } from '../lib/mappools';
+import { modes, modeLabel } from './FilterRow';
 import { KeyModeBadge } from './KeyModeBadge';
 
 interface Props {
-  groups: TournamentMappoolGroup[];
+  groups: PoolSummary[];
 }
 
 export function MappoolIndex({ groups }: Props) {
@@ -40,7 +41,7 @@ export function MappoolIndex({ groups }: Props) {
       <div className="flex flex-col gap-3 rounded-xl border border-slate-800/90 bg-[#0f131d]/95 p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-slate-400">模式筛选</span>
-          {(['ALL', '4K', '7K', 'OTHER'] as const).map((mode) => (
+          {modes.map((mode) => (
             <button
               key={mode}
               type="button"
@@ -51,7 +52,7 @@ export function MappoolIndex({ groups }: Props) {
                   : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
               }`}
             >
-              {mode === 'ALL' ? '全部赛事' : mode === 'OTHER' ? '其他' : mode}
+              {mode === 'ALL' ? '全部赛事' : modeLabel(mode)}
             </button>
           ))}
         </div>
@@ -81,7 +82,9 @@ export function MappoolIndex({ groups }: Props) {
       ) : (
         <div className="space-y-5">
           {filtered.map((group) => {
-            const readyDownloads = group.rounds.filter((r) => r.download.status === 'ready').length;
+            const readyDownloads = new Set(
+              group.rounds.flatMap(({ download }) => (download.url ? [download.url] : [])),
+            ).size;
             return (
               <section
                 key={group.tournamentSlug}
@@ -114,9 +117,7 @@ export function MappoolIndex({ groups }: Props) {
                         {group.tournamentName}
                       </a>
                       {group.fullName !== group.tournamentName && (
-                        <span className="ml-2 text-xs font-normal text-slate-500">
-                          {group.fullName}
-                        </span>
+                        <span className="ml-2 text-xs font-normal text-slate-500">{group.fullName}</span>
                       )}
                     </h2>
                     <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
@@ -160,10 +161,10 @@ export function MappoolIndex({ groups }: Props) {
                               <span className="text-slate-400">{round.download.fileSize}</span>
                             </>
                           )}
-                          {round.maps.length > 0 && (
+                          {round.mapCount > 0 && (
                             <>
                               <span>·</span>
-                              <span className="text-sky-300/90">{round.maps.length} 图明细</span>
+                              <span className="text-sky-300/90">{round.mapCount} 图明细</span>
                             </>
                           )}
                         </div>

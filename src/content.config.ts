@@ -14,10 +14,13 @@ const news = defineCollection({
     tournamentStatus: z.enum(['ongoing', 'finished', 'open', 'upcoming']).optional(),
     rankTier: z.enum(['open', '1000+', '5000+', '10000+']).optional(),
     tournamentSlug: z.string().optional(),
+    tournamentSlugs: z.array(z.string().min(1)).default([]),
     author: z.string().default('ManiaPulse 编辑部'),
     featured: z.boolean().default(false),
     readTime: z.string().default('3 分钟'),
     tags: z.array(z.string()).default([]),
+  }).refine(data => data.category === '新闻' ? !!data.newsType : !data.newsType, {
+    message: '新闻必须填写 newsType，指南请省略该字段',
   }),
 });
 

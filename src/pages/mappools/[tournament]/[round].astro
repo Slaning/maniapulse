@@ -2,12 +2,9 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { KeyModeBadge } from '../../../components/KeyModeBadge';
 import { MappoolRoundPost } from '../../../components/MappoolRoundPost';
-import {
-  mappoolGroups,
-  type MappoolRound,
-  type TournamentMappoolGroup,
-} from '../../../data/mappools';
-import { tournaments } from '../../../data/tournaments';
+import { mappoolGroups } from '../../../data/mappools';
+import type { MappoolRound, TournamentMappoolGroup } from '../../../types/mappool';
+import { tournamentsBySlug } from '../../../data/tournaments';
 
 export function getStaticPaths() {
   const paths: Array<{
@@ -33,7 +30,7 @@ interface Props {
 
 const { group, round } = Astro.props;
 const siblingRounds = group.rounds.filter((r) => r.roundSlug !== round.roundSlug);
-const hasTournamentDetailPage = tournaments.some((t) => t.slug === group.tournamentSlug);
+const hasTournamentDetailPage = tournamentsBySlug.has(group.tournamentSlug);
 ---
 
 <BaseLayout
@@ -92,7 +89,7 @@ const hasTournamentDetailPage = tournaments.some((t) => t.slug === group.tournam
           <p class="mt-1 font-mono-num text-xs text-slate-400">
             {round.download.status === 'ready' && round.download.url
               ? `压缩包：${round.download.fileName ?? `${group.tournamentSlug}-${round.roundSlug}.zip`}`
-              : '暂未上传至 Google Drive，可使用右侧 osu!Collector 或等待网盘补档。'}
+              : round.collectorUrl ? '暂未提供下载直链，可查看 osu!Collector 合集。' : '本轮下载链接待补充。'}
           </p>
         </div>
 
@@ -168,7 +165,7 @@ const hasTournamentDetailPage = tournaments.some((t) => t.slug === group.tournam
     <!-- Interactive Beatmap List (when individual beatmaps are indexed) -->
     {round.maps.length > 0 ? (
       <MappoolRoundPost client:load maps={round.maps} />
-    ) : (
+    ) : round.download.status === 'ready' && (
       <section class="rounded-2xl border border-slate-800/90 bg-[#0f131d]/95 p-6 text-sm text-slate-300">
         <h2 class="text-base font-bold text-white">图池合包说明</h2>
         <p class="mt-2 leading-relaxed text-slate-400">

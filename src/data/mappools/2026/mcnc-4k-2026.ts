@@ -1,0 +1,66 @@
+import { driveRound } from '../../../lib/mappools.ts';
+import type { TournamentMappoolGroup } from '../../../types/mappool';
+
+export default {
+  tournamentSlug: 'mcnc-4k-2026',
+  tournamentName: 'MCNC 4K 2026',
+  fullName: 'osu!mania Chinese National Cup 4K 2026',
+  keyMode: '4K',
+  year: 2026,
+  updatedAt: '2026-12-01',
+  summary:
+    '中国国家杯 osu!mania 4K 2026 赛事已归档的 5 个轮次图池包（资格赛、小组赛 I/II、十六强、八强），均提供 Google Drive 一键下载直链。',
+  driveFolderUrl: 'https://drive.google.com/drive/folders/1cJNKglxzEVe_-2CFXob-0C247M1kZBOY',
+  rounds: [
+    driveRound({
+      roundSlug: 'quarterfinals',
+      roundName: 'Quarterfinals 八强赛',
+      roundShort: 'QF',
+      publishedAt: '2026-12-01',
+      fileName: '05_Quarterfinals.zip',
+      fileSize: '158.8 MB',
+      fileId: '12fTtpTLSBIOyKPUfxktq1MnWgdxFs9dT',
+      tournamentName: 'MCNC 4K 2026',
+    }),
+    driveRound({
+      roundSlug: 'round-of-16',
+      roundName: 'Round of 16 十六强',
+      roundShort: 'Ro16',
+      publishedAt: '2026-11-24',
+      fileName: '04_Round_of_16.zip',
+      fileSize: '122 MB',
+      fileId: '1Ld5lAF-KrN6feeSnMYdQOQsFPD-EmJgZ',
+      tournamentName: 'MCNC 4K 2026',
+    }),
+    driveRound({
+      roundSlug: 'group-stage-2',
+      roundName: 'Group Stage II 小组赛第二轮',
+      roundShort: 'GS2',
+      publishedAt: '2026-11-17',
+      fileName: '03_Group_Stage_II.zip',
+      fileSize: '99.6 MB',
+      fileId: '1VlfdXxmKqjL3gB61474VrZHm3TRKKd1Y',
+      tournamentName: 'MCNC 4K 2026',
+    }),
+    driveRound({
+      roundSlug: 'group-stage-1',
+      roundName: 'Group Stage I 小组赛第一轮',
+      roundShort: 'GS1',
+      publishedAt: '2026-11-10',
+      fileName: '02_Group_Stage_I.zip',
+      fileSize: '119.4 MB',
+      fileId: '1Ei0iRBDvoQU4QohsX24LrnK4cwbKHYl6',
+      tournamentName: 'MCNC 4K 2026',
+    }),
+    driveRound({
+      roundSlug: 'qualifiers',
+      roundName: 'Qualifiers 资格赛',
+      roundShort: 'Q',
+      publishedAt: '2026-11-01',
+      fileName: '01_Qualifiers.zip',
+      fileSize: '41.5 MB',
+      fileId: '1ogP7Z3R2sPZJRM_vOCpinh-Kz4EPoXA2',
+      tournamentName: 'MCNC 4K 2026',
+    }),
+  ],
+} satisfies TournamentMappoolGroup;

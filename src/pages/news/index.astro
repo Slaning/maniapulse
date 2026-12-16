@@ -2,38 +2,13 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { NewsArchive } from '../../components/NewsArchive';
-import type { ArticleFeedItem } from '../../components/NewsFeed';
-import { tournaments } from '../../data/tournaments';
+import { articleItem } from '../../lib/articles';
 
 const newsOnly = (await getCollection('news'))
   .filter((entry) => entry.data.category === '新闻')
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
-const tournamentMap = new Map(tournaments.map((t) => [t.slug, t]));
-
-const items: ArticleFeedItem[] = newsOnly.map((entry) => {
-  const isWeekly = entry.data.newsType === '新闻周报';
-  const linked =
-    !isWeekly && entry.data.tournamentSlug
-      ? tournamentMap.get(entry.data.tournamentSlug)
-      : undefined;
-
-  return {
-    kind: 'article',
-    id: entry.id,
-    title: entry.data.title,
-    summary: entry.data.summary,
-    pubDate: entry.data.pubDate.toISOString().slice(0, 10),
-    category: '新闻',
-    newsType: entry.data.newsType ?? '其他',
-    keyMode: isWeekly ? undefined : entry.data.keyMode,
-    tournamentStatus: isWeekly ? undefined : (entry.data.tournamentStatus ?? linked?.status),
-    rankTier: isWeekly ? undefined : (entry.data.rankTier ?? linked?.rankTier),
-    author: entry.data.author,
-    readTime: entry.data.readTime,
-    tags: isWeekly ? ['新闻周报'] : entry.data.tags,
-  };
-});
+const items = newsOnly.map(articleItem);
 ---
 
 <BaseLayout
@@ -52,5 +27,5 @@ const items: ArticleFeedItem[] = newsOnly.map((entry) => {
     </p>
   </div>
 
-  <NewsArchive client:load items={items} />
+  <NewsArchive client:load items={items} renderedAt={Date.now()} />
 </BaseLayout>

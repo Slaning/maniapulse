@@ -1,0 +1,14 @@
+---
+import { phaseAt, type Schedule } from '../lib/schedule';
+import { StatusBadge } from './StatusBadge';
+
+interface Props { schedule: Schedule }
+const { schedule } = Astro.props;
+const initial = phaseAt(schedule, Date.now());
+---
+<span data-live-status={JSON.stringify(schedule)} data-phase={initial}>
+  <StatusBadge status={initial} />
+  {(['closed', 'ongoing', 'finished'] as const).map(phase => (
+    <template data-badge={phase}><StatusBadge status={phase} /></template>
+  ))}
+</span>

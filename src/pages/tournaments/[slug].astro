@@ -2,9 +2,12 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { KeyModeBadge } from '../../components/KeyModeBadge';
-import { StatusBadge } from '../../components/StatusBadge';
-import { tournaments, type Tournament } from '../../data/tournaments';
-import { mappoolGroups } from '../../data/mappools';
+import LiveStatus from '../../components/LiveStatus.astro';
+import { relatedSlugs } from '../../lib/articles';
+import { formatDeadline, phaseAt, scheduleOf } from '../../lib/schedule';
+import type { Tournament } from '../../types/tournament';
+import { tournaments } from '../../data/tournaments';
+import { poolsBySlug } from '../../data/mappools';
 
 export function getStaticPaths() {
   return tournaments.map((tournament) => ({
@@ -20,12 +23,10 @@ interface Props {
 const { tournament } = Astro.props;
 
 const relatedNews = (await getCollection('news'))
-  .filter((entry) => entry.data.tournamentSlug === tournament.slug)
+  .filter((entry) => entry.data.category === '新闻' && relatedSlugs(entry.data).includes(tournament.slug))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
-const linkedPoolGroup = mappoolGroups.find(
-  (g) => g.tournamentSlug === tournament.slug,
-);
+const linkedPoolGroup = poolsBySlug.get(tournament.slug);
 const linkedPoolMapsCount = linkedPoolGroup
   ? linkedPoolGroup.rounds.reduce((sum, r) => sum + r.maps.length, 0)
   : 0;
@@ -42,7 +43,7 @@ const linkedPoolMapsCount = linkedPoolGroup
   <section class="mania-lanes-bg rounded-2xl border border-slate-800/90 bg-gradient-to-br from-[#111726] to-[#0c101a] p-6 sm:p-8">
     <div class="flex flex-wrap items-center gap-2">
       <KeyModeBadge mode={tournament.keyMode} size="md" />
-      <StatusBadge status={tournament.status} />
+      <LiveStatus schedule={scheduleOf(tournament)} />
       <span class="rounded bg-slate-800/70 px-2 py-0.5 text-xs text-slate-400">
         {tournament.region}
       </span>
@@ -57,8 +58,9 @@ const linkedPoolMapsCount = linkedPoolGroup
 
     <!-- Action Links -->
     <div class="mt-5 flex flex-wrap gap-2.5">
-      {tournament.links.regForm && tournament.status === 'open' && (
+      {tournament.links.regForm && phaseAt(tournament, Date.now()) === 'open' && (
         <a
+          data-registration={JSON.stringify(scheduleOf(tournament))}
           href={tournament.links.regForm}
           target="_blank"
           rel="noreferrer"
@@ -142,7 +144,7 @@ const linkedPoolMapsCount = linkedPoolGroup
           href={`/mappools/${linkedPoolGroup.tournamentSlug}`}
           class="rounded-lg border border-amber-400/35 bg-amber-500/12 px-4 py-2 text-xs font-medium text-amber-300 transition hover:bg-amber-500/20"
         >
-          查看图池帖 ({linkedPoolGroup.rounds.length} 轮 · {linkedPoolMapsCount} 张) →
+          查看图池帖 ({linkedPoolGroup.rounds.length} 轮{linkedPoolMapsCount > 0 && ` · ${linkedPoolMapsCount} 张已收录`}) →
         </a>
       )}
     </div>
@@ -178,7 +180,7 @@ const linkedPoolMapsCount = linkedPoolGroup
               >
                 <div class="flex items-center gap-2 text-xs text-slate-400">
                   <span class="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">
-                    {entry.data.category}
+                    {entry.data.newsType ?? entry.data.category}
                   </span>
                   <span class="font-mono-num">{entry.data.pubDate.toISOString().slice(0, 10)}</span>
                 </div>
@@ -213,11 +215,9 @@ const linkedPoolMapsCount = linkedPoolGroup
             <dd class="text-right font-medium text-sky-300">{tournament.skillFocus}</dd>
           </div>
           <div class="flex justify-between gap-2 border-b border-slate-800/80 pb-2.5">
-            <dt class="text-slate-400">报名截止 (UTC)</dt>
+            <dt class="text-slate-400">报名截止 (北京时间)</dt>
             <dd class="text-right font-mono-num text-emerald-300">
-              {tournament.registrationDeadline.includes('T')
-                ? tournament.registrationDeadline.replace('T', ' ').slice(0, 16)
-                : tournament.registrationDeadline}
+              {formatDeadline(tournament.registrationDeadline)}
             </dd>
           </div>
           <div class="flex justify-between gap-2 border-b border-slate-800/80 pb-2.5">

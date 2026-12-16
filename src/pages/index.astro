@@ -1,7 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { NewsFeed, type UnifiedFeedItem } from '../components/NewsFeed';
+import { articleItem } from '../lib/articles';
+import { tournamentCard, type FeedItem } from '../lib/cards';
+import { formatDeadline, phaseAt, scheduleOf } from '../lib/schedule';
+import { NewsFeed } from '../components/NewsFeed';
 import { KeyModeBadge } from '../components/KeyModeBadge';
 import { tournaments } from '../data/tournaments';
 import { mappoolGroups, getTotalMappoolRounds } from '../data/mappools';
@@ -10,56 +13,19 @@ const allNews = (await getCollection('news')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 
-const featuredArticle =
-  allNews.find((n) => n.data.featured) ??
-  allNews.find((n) => n.data.newsType === '时事焦点') ??
-  allNews[0];
-
-const tournamentMap = new Map(tournaments.map((t) => [t.slug, t]));
-
-const articleFeedItems: UnifiedFeedItem[] = allNews.map((entry) => {
-  const isWeekly = entry.data.newsType === '新闻周报';
-  const linked =
-    !isWeekly && entry.data.tournamentSlug
-      ? tournamentMap.get(entry.data.tournamentSlug)
-      : undefined;
-
-  return {
-    kind: 'article',
-    id: entry.id,
-    title: entry.data.title,
-    summary: entry.data.summary,
-    pubDate: entry.data.pubDate.toISOString().slice(0, 10),
-    category: entry.data.category,
-    newsType: entry.data.newsType,
-    keyMode: isWeekly ? undefined : entry.data.keyMode,
-    tournamentStatus: isWeekly ? undefined : (entry.data.tournamentStatus ?? linked?.status),
-    rankTier: isWeekly ? undefined : (entry.data.rankTier ?? linked?.rankTier),
-    author: entry.data.author,
-    readTime: entry.data.readTime,
-    tags: isWeekly ? ['新闻周报'] : entry.data.tags,
-    featured: entry.data.featured,
-  };
-});
-
-const tournamentFeedItems: UnifiedFeedItem[] = tournaments.map((t) => ({
-  kind: 'tournament',
-  id: t.slug,
-  pubDate: t.updatedAt,
-  category: '赛事',
-  keyMode: t.keyMode,
-  tournamentStatus: t.status,
-  rankTier: t.rankTier,
-  tournament: t,
+const news = allNews.filter(n => n.data.category === '新闻');
+const featuredArticle = news.find(n => n.data.featured)
+  ?? news.find(n => n.data.newsType === '时事焦点') ?? news[0];
+const featured = featuredArticle && articleItem(featuredArticle);
+const renderedAt = Date.now();
+const tournamentItems = tournaments.map((t): FeedItem => ({
+  kind: 'tournament', category: '赛事', pubDate: t.updatedAt, tournament: tournamentCard(t),
 }));
-
-const unifiedFeed: UnifiedFeedItem[] = [...articleFeedItems, ...tournamentFeedItems].sort(
-  (a, b) => b.pubDate.localeCompare(a.pubDate),
-);
-
-const openTournaments = tournaments.filter((t) => t.status === 'open');
+const unifiedFeed = [...allNews.map(articleItem), ...tournamentItems]
+  .sort((a, b) => b.pubDate.localeCompare(a.pubDate));
+const openTournaments = tournaments.filter(t => phaseAt(t, renderedAt) === 'open');
 const totalRounds = getTotalMappoolRounds();
-const newsCount = allNews.filter((n) => n.data.category === '新闻').length;
+const newsCount = news.length;
 ---
 
 <BaseLayout title="ManiaPulse — osu!mania 赛事资讯与导航">
@@ -75,7 +41,7 @@ const newsCount = allNews.filter((n) => n.data.category === '新闻').length;
           <span class="rounded bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-rose-300 ring-1 ring-rose-400/35">
             {featuredArticle?.data.newsType ?? '时事焦点'}
           </span>
-          {featuredArticle?.data.keyMode && <KeyModeBadge mode={featuredArticle.data.keyMode} />}
+          {featured?.keyMode && <KeyModeBadge mode={featured.keyMode} />}
           {featuredArticle && (
             <span class="font-mono-num text-xs text-slate-400">
               {featuredArticle.data.pubDate.toISOString().slice(0, 10)}
@@ -85,7 +51,7 @@ const newsCount = allNews.filter((n) => n.data.category === '新闻').length;
 
         {featuredArticle && (
           <>
-            <h1 class="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-[2rem]">
+            <h1 class="mt-3 text-balance text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-[2rem]">
               <a href={`/news/${featuredArticle.id}`} class="transition hover:text-sky-300">
                 {featuredArticle.data.title}
               </a>
@@ -118,8 +84,8 @@ const newsCount = allNews.filter((n) => n.data.category === '新闻').length;
           class="rounded-xl border border-emerald-400/20 bg-[#0b1019]/85 p-3.5 transition hover:border-emerald-400/50"
         >
           <div class="text-[11px] font-medium text-emerald-300">选手报名中</div>
-          <div class="mt-1 flex items-baseline justify-between">
-            <span class="font-mono-num text-2xl font-extrabold text-white">{openTournaments.length}</span>
+          <div class="mt-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
+            <span class="font-mono-num text-2xl font-extrabold text-white" data-open-count>{openTournaments.length}</span>
             <span class="text-[11px] text-slate-400">场 4K / 7K 赛事 →</span>
           </div>
         </a>
@@ -129,7 +95,7 @@ const newsCount = allNews.filter((n) => n.data.category === '新闻').length;
           class="rounded-xl border border-fuchsia-400/20 bg-[#0b1019]/85 p-3.5 transition hover:border-fuchsia-400/50"
         >
           <div class="text-[11px] font-medium text-fuchsia-300">最新赛事图池</div>
-          <div class="mt-1 flex items-baseline justify-between">
+          <div class="mt-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
             <span class="font-mono-num text-2xl font-extrabold text-white">{totalRounds}</span>
             <span class="text-[11px] text-slate-400">{mappoolGroups.length} 场赛事轮次包 →</span>
           </div>
@@ -140,7 +106,7 @@ const newsCount = allNews.filter((n) => n.data.category === '新闻').length;
           class="rounded-xl border border-sky-400/20 bg-[#0b1019]/85 p-3.5 transition hover:border-sky-400/50"
         >
           <div class="text-[11px] font-medium text-sky-300">新闻专栏</div>
-          <div class="mt-1 flex items-baseline justify-between">
+          <div class="mt-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
             <span class="font-mono-num text-2xl font-extrabold text-white">{newsCount}</span>
             <span class="text-[11px] text-slate-400">篇周报与焦点 →</span>
           </div>
@@ -160,12 +126,12 @@ const newsCount = allNews.filter((n) => n.data.category === '新闻').length;
             按模式、内容分类（新闻 / 赛事 / 指南）、赛事状态与排名区间多维组合筛选
           </p>
         </div>
-        <a href="/news" class="text-xs font-medium text-sky-400 hover:text-sky-300">
+        <a href="/news" class="shrink-0 text-xs font-medium text-sky-400 hover:text-sky-300">
           进入新闻频道 →
         </a>
       </div>
 
-      <NewsFeed client:load items={unifiedFeed} />
+      <NewsFeed client:load items={unifiedFeed} renderedAt={renderedAt} />
     </div>
 
     <!-- Right Sidebar: Open Registration + Community Shortcuts -->
@@ -181,8 +147,10 @@ const newsCount = allNews.filter((n) => n.data.category === '新闻').length;
         </div>
 
         <div class="space-y-2.5">
+          <p data-no-open hidden={openTournaments.length > 0} class="text-sm text-slate-400">暂无开放报名的赛事</p>
           {openTournaments.map((t) => (
             <a
+              data-registration={JSON.stringify(scheduleOf(t))}
               href={`/tournaments/${t.slug}`}
               class="block rounded-xl border border-slate-800/90 bg-[#101521]/90 p-3.5 transition hover:border-emerald-400/40 hover:bg-[#131a29]"
             >
@@ -193,10 +161,10 @@ const newsCount = allNews.filter((n) => n.data.category === '新闻').length;
                 </div>
               </div>
               <div class="mt-2 font-semibold text-slate-100">{t.shortName}</div>
-              <div class="mt-1 flex items-center justify-between text-[11px] text-slate-400">
+              <div class="mt-1 flex items-center justify-between gap-2 text-[11px] text-slate-400">
                 <span class="truncate">{t.rankRange}</span>
                 <span class="shrink-0 font-mono-num text-emerald-300">
-                  截止 {t.registrationDeadline.slice(5, 10)}
+                  截止 {formatDeadline(t.registrationDeadline).slice(5)} 北京时间
                 </span>
               </div>
             </a>
@@ -280,7 +248,7 @@ const newsCount = allNews.filter((n) => n.data.category === '新闻').length;
                 </span>
               </div>
               <span class="font-mono-num text-xs text-emerald-300">
-                一键下载可用
+                {group.rounds.some(r => r.download.url) ? '一键下载可用' : '查看图池详情'}
               </span>
             </div>
             <h3 class="mt-3 text-base font-bold text-white transition group-hover:text-sky-300">

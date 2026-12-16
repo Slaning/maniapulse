@@ -1,12 +1,9 @@
 ---
-title: "4DM 2027 正式开放报名：四位数 4K 世界杯终章「The Last Calling」截止 12 月 19 日"
+title: "4DM 2027 正式开放报名：四位数 4K 世界杯终章「The Last Calling」"
 summary: "面向 #1,000 - #9,999 分段的全球 4K 国家队大赛 4 Digit osu!mania World Cup 2027 现已开启选手与 Staff 报名，将于 2027 年 1 月 23 日打响资格赛。"
 pubDate: 2026-11-29
 category: "新闻"
 newsType: "时事焦点"
-keyMode: "4K"
-tournamentStatus: "open"
-rankTier: "1000+"
 tournamentSlug: "4dm-2027"
 author: "ManiaPulse 编辑部"
 featured: true

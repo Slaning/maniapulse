@@ -1,4 +1,4 @@
-import type { KeyMode } from './tournaments';
+import type { KeyMode } from '../types/tournament';
 
 export interface MatchItem {
   id: string;

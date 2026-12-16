@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { KeyModeBadge } from '../../components/KeyModeBadge';
-import { mappoolGroups, type TournamentMappoolGroup } from '../../data/mappools';
-import { tournaments } from '../../data/tournaments';
+import type { TournamentMappoolGroup } from '../../types/mappool';
+import { mappoolGroups } from '../../data/mappools';
+import { tournamentsBySlug } from '../../data/tournaments';
 
 export function getStaticPaths() {
   return mappoolGroups.map((group) => ({
@@ -16,7 +17,7 @@ interface Props {
 }
 
 const { group } = Astro.props;
-const hasTournamentDetailPage = tournaments.some((t) => t.slug === group.tournamentSlug);
+const hasTournamentDetailPage = tournamentsBySlug.has(group.tournamentSlug);
 const readyCount = group.rounds.filter((r) => r.download.status === 'ready').length;
 ---
 

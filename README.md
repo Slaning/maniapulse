@@ -1,6 +1,6 @@
 # ManiaPulse — osu!mania 模式社区赛事报道新闻网站
 
-基于 **Astro 7 + React 19 + Tailwind CSS v4** 构建的纯静态 osu!mania 赛事新闻与图池归档站点，目前部署在Cloudflare Pages上。
+基于 **Astro 7 + React 19 + Tailwind CSS v4** 构建的纯静态 osu!mania 赛事新闻与图池归档站点，支持 **0 元/月** 部署到 **Cloudflare Pages**。
 
 ## 目录结构
 
@@ -9,9 +9,11 @@ src/
 ├── content.config.ts           # Astro Content Layer 内容校验配置
 ├── content/news/               # 新闻（新闻周报 / 时事焦点 / 其他）与指南 Markdown
 ├── data/
-│   ├── tournaments.ts          # 赛事大厅数据（含 4K/7K、状态、排名区间）
-│   ├── mappools.ts             # 图池库核心数据（赛事 → 轮次 两级结构）
-│   └── mappools-2026-extra.ts  # 新增 2026 赛事各轮次完整谱面明细与下载直链
+│   ├── tournaments/           # 每场赛事一个文件，由 tournaments.ts 自动收集
+│   ├── mappools/<年份>/       # 每个图池项目一个文件，由 mappools.ts 自动收集
+│   └── matches.ts             # 历史赛果
+├── lib/                       # 时间、文章关联、卡片数据、图池工具及校验
+├── types/                     # Tournament 和 TournamentMappoolGroup
 ├── components/                 # React 交互岛屿（首页四维筛选、赛事大厅、新闻频道、图池索引/轮次帖）
 ├── layouts/BaseLayout.astro    # 全局导航、OG 分享 Meta 与精简页脚
 └── pages/                      # 页面路由（/ /tournaments /news /mappools /guides /submit /404）
@@ -26,5 +28,50 @@ public/
 # 如 Windows PowerShell 禁用了 npm.ps1 脚本策略，请使用 npm.cmd
 npm.cmd install
 npm.cmd run dev      # 本地预览 http://127.0.0.1:4321
-npm.cmd run build    # 生成纯静态产物到 dist/
+npm.cmd test         # 仅检查数据及时间逻辑
+npm.cmd run build    # 检查数据、生成 dist/、校验站内链接和页面
+npm.cmd run check    # 执行上述构建流程并检查 TypeScript
 ```
+
+使用 Node 24。修改内容集合后，先停止开发服务器再执行构建，避免两个进程同时写入 `.astro/` 缓存。构建无需访问赛事网站。外链检查只验证格式，不保证目标可访问。
+
+## 更新内容
+
+### 新增赛事
+
+在 `src/data/tournaments/` 新建 `<slug>.ts`，参照 `4dm-2027.ts` 默认导出符合 `Tournament` 的对象。也可以从 `/submit` 生成 JSON，审核信息、链接和网址标识，再粘贴到 `export default` 与 `satisfies Tournament` 之间。`updatedAt` 决定排序。避免在赛事简介中写“目前正在报名”等容易过期的文字。
+
+- 报名截止时间使用带时区的 ISO 时间，精确到分钟。投稿表单按北京时间录入并转换成 UTC。前台统一显示北京时间。时间尚未确定时可写“待公布”。
+- 确认开放选手报名后，设置 `status: 'open'`。截止后徽章显示“报名已截止，待开赛”，筛选时归入“未开放选手报名”。`upcoming` 不会自行开始报名。
+- `startDate` 当日 UTC 零点开始比赛，`endDate` 当日结束后标为已结束。`ongoing` 和 `finished` 可提前确认进度。延期等例外用 `statusOverride` 强制覆盖，恢复自动判断时移除该字段。
+- 静态页面先展示构建时的状态。启用 JavaScript 的浏览器会在加载、跨分钟和返回页面时更新状态、报名按钮与计数。无 JavaScript 的访问者要到下次构建才会看到新状态。文章标题、正文和开屏选题由编辑维护。
+
+### 新增新闻或指南
+
+在 `src/content/news/` 新建 Markdown。新闻需要 `category: 新闻` 和 `newsType`，指南用 `category: 指南`，省略 `newsType`。单场关联可用 `tournamentSlug: 4dm-2027`，多场关联可用 `tournamentSlugs: [4dm-2027, byc-2026]`。引用未知赛事会令构建失败。单场新闻继承赛事的当前状态、模式和排名。周报可关联多场赛事，卡片只显示一个“新闻周报”标签。
+
+### 新增图池
+
+在 `src/data/mappools/<年份>/` 新建 `<tournamentSlug>.ts`，默认导出 `TournamentMappoolGroup`。图池可以独立归档。与赛事的 `slug` 相同时会自动生成双向入口。赛事和轮次分别按 `updatedAt` 和 `publishedAt` 降序排列。
+
+- 只有合包可参考 `2026/mcnc-4k-2026.ts`，未知明细保留 `maps: []`。已知谱面可参考 `2026/qnmt-2026.ts`，用 `src/lib/mappools.ts` 的 `bm` 和 `driveLinks`。
+- 已有下载直链填写 `status: 'ready'` 及 `url`。缺少直链时填 `pending_link` 并省略 `url`。多轮共用同一压缩包时使用同一 URL。
+- `bm` 的可选末列为 `isCustom`，只在有来源确认时填写。TB 表示决胜图。不同赛事中同一谱面 ID 的星数、时长等有差异会输出核对提示，不自动覆盖源记录。
+- 数据测试和页面测试位于 `tests/`。站内路由迁移或有意下线已有特刊时需同时检查相关断言。
+
+## 0 元部署到 Cloudflare Pages
+
+### 方式一：关联 GitHub 自动部署（推荐，后续每次 push 自动更新）
+1. 在 GitHub 新建一个仓库（公开或私有均可），将本项目推送上去。
+2. 登录 Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** 选择该仓库。
+3. 构建配置填写：
+   - **Framework preset**：`Astro`
+   - **Build command**：`npm run build`
+   - **Build output directory**：`dist`
+   - **环境变量**（如遇默认 Node 版本过低）：添加 `NODE_VERSION` = `24`（Astro 7.5 要求 `Node >= 22.23.4`，项目根目录已提供 `.node-version`）。
+4. 点击 **Save and Deploy**，约 30~60 秒即可获得 `https://<你的项目名>.pages.dev` 免费公网地址，后续也可随时绑定自己的自定义域名。
+
+### 方式二：直接上传 `dist/` 目录（30 秒极速上线，无需配置 GitHub）
+1. 本地运行 `npm.cmd run build` 生成最新的 `dist/` 文件夹。
+2. 登录 Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Upload assets**。
+3. 填写项目名（如 `maniapulse`），把 `dist` 整个文件夹拖进去即可立刻上线。

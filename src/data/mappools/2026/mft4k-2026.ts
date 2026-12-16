@@ -1,0 +1,61 @@
+import { officialPackRound } from '../../../lib/mappools.ts';
+import type { TournamentMappoolGroup } from '../../../types/mappool';
+
+export default {
+  tournamentSlug: 'mft4k-2026',
+  tournamentName: 'MFT4K 2026',
+  fullName: 'osu!mania 4K French Tournament 2026',
+  keyMode: '4K',
+  year: 2026,
+  updatedAt: '2026-11-20',
+  summary:
+    '法国 4K 全国锦标赛 MFT4K 2026 全 4 轮官方图池直链合集（资格赛、第一周、第二周、决赛周），附官方主表链接。',
+  sourceUrl: 'https://docs.google.com/spreadsheets/d/1UQXKsZOu0cdkKffLTXZgn15GXx5bnI_p_6yEjrafUTw/edit',
+  driveFolderUrl: 'https://drive.google.com/drive/folders/1NPBj89Ogl_aBD6iOQg3MTAmws1SOIB-G',
+  rounds: [
+    officialPackRound({
+      roundSlug: 'finales',
+      roundName: 'Finales 决赛周',
+      roundShort: 'F',
+      publishedAt: '2026-11-20',
+      fileName: '04_Finales.zip',
+      url: 'https://osufr.live/mappacks/MFT4K2026/Finales.zip',
+      provider: '赛事官方镜像',
+      tournamentName: 'MFT4K 2026',
+      sourceUrl: 'https://docs.google.com/spreadsheets/d/1UQXKsZOu0cdkKffLTXZgn15GXx5bnI_p_6yEjrafUTw/edit',
+    }),
+    officialPackRound({
+      roundSlug: 'semaine-2',
+      roundName: 'Semaine 2 第二周正赛',
+      roundShort: 'W2',
+      publishedAt: '2026-11-13',
+      fileName: '03_Semaine_2.zip',
+      url: 'https://osufr.live/mappacks/MFT4K2026/Semaine%202.zip',
+      provider: '赛事官方镜像',
+      tournamentName: 'MFT4K 2026',
+      sourceUrl: 'https://docs.google.com/spreadsheets/d/1UQXKsZOu0cdkKffLTXZgn15GXx5bnI_p_6yEjrafUTw/edit',
+    }),
+    officialPackRound({
+      roundSlug: 'semaine-1',
+      roundName: 'Semaine 1 第一周正赛',
+      roundShort: 'W1',
+      publishedAt: '2026-11-06',
+      fileName: '02_Semaine_1.zip',
+      url: 'https://osufr.live/mappacks/MFT4K2026/Semaine%201.zip',
+      provider: '赛事官方镜像',
+      tournamentName: 'MFT4K 2026',
+      sourceUrl: 'https://docs.google.com/spreadsheets/d/1UQXKsZOu0cdkKffLTXZgn15GXx5bnI_p_6yEjrafUTw/edit',
+    }),
+    officialPackRound({
+      roundSlug: 'qualifications',
+      roundName: 'Qualifications 资格赛',
+      roundShort: 'Q',
+      publishedAt: '2026-10-30',
+      fileName: '01_Qualifications.zip',
+      url: 'https://osufr.live/mappacks/MFT4K2026/Qualifications.zip',
+      provider: '赛事官方镜像',
+      tournamentName: 'MFT4K 2026',
+      sourceUrl: 'https://docs.google.com/spreadsheets/d/1UQXKsZOu0cdkKffLTXZgn15GXx5bnI_p_6yEjrafUTw/edit',
+    }),
+  ],
+} satisfies TournamentMappoolGroup;

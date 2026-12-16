@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { TournamentBoard } from '../../components/TournamentBoard';
+import { tournamentCard } from '../../lib/cards';
 import { tournaments } from '../../data/tournaments';
 ---
 
@@ -17,7 +18,7 @@ import { tournaments } from '../../data/tournaments';
         osu!mania 赛事大厅
       </h1>
       <p class="mt-1.5 text-sm text-slate-400">
-        汇总全球与中文区 4K / 7K 比赛报名窗口、段位要求、图池倾向与官方链接。
+        汇总全球与中文区 4K / 7K 比赛报名窗口、段位要求与官方链接。
       </p>
     </div>
 
@@ -29,5 +30,5 @@ import { tournaments } from '../../data/tournaments';
     </a>
   </div>
 
-  <TournamentBoard client:load tournaments={tournaments} />
+  <TournamentBoard client:load tournaments={tournaments.map(tournamentCard)} renderedAt={Date.now()} />
 </BaseLayout>

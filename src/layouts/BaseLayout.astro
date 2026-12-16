@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { formatDeadline, phaseAt, scheduleOf } from '../lib/schedule';
 import { tournaments } from '../data/tournaments';
 
 interface Props {
@@ -23,7 +24,7 @@ const navLinks = [
   { href: '/submit', label: '投稿 / 提交' },
 ];
 
-const featuredOpen = tournaments.find((t) => t.status === 'open');
+const openEvents = tournaments.filter(t => phaseAt(t, Date.now()) === 'open');
 const isActive = (href: string) =>
   href === '/' ? pathname === '/' : pathname.startsWith(href);
 ---
@@ -50,10 +51,12 @@ const isActive = (href: string) =>
     <div class="border-b border-slate-800/80 bg-[#0d111a]/95 text-xs text-slate-300">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6">
         <div class="flex items-center gap-2.5 overflow-hidden">
-          {featuredOpen ? (
+          {openEvents.map((featuredOpen, index) => (
             <a
+              data-announcement={JSON.stringify(scheduleOf(featuredOpen))}
+              hidden={index !== 0}
               href={`/tournaments/${featuredOpen.slug}`}
-              class="group flex items-center gap-2 truncate hover:text-white"
+              class="group flex flex-wrap items-center gap-x-2 gap-y-1 hover:text-white"
             >
               <span class="inline-flex items-center gap-1.5 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono-num text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">
                 <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span>
@@ -61,13 +64,12 @@ const isActive = (href: string) =>
               </span>
               <span class="font-medium text-sky-400">{featuredOpen.shortName}</span>
               <span class="text-slate-500">·</span>
-              <span class="truncate text-slate-200 group-hover:text-sky-300">
-                {featuredOpen.rankRange} · 截止 {featuredOpen.registrationDeadline.slice(0, 10)} UTC
+              <span class="text-slate-200 group-hover:text-sky-300">
+                <span class="hidden sm:inline">{featuredOpen.rankRange} · </span>截止 {formatDeadline(featuredOpen.registrationDeadline)} 北京时间
               </span>
             </a>
-          ) : (
-            <span class="text-slate-400">osu!mania 4K / 7K 全球与中文区赛事聚合</span>
-          )}
+          ))}
+          <span data-no-open hidden={openEvents.length > 0} class="text-slate-400">osu!mania 4K / 7K 全球与中文区赛事聚合</span>
         </div>
         <div class="flex items-center gap-3 text-[11px] text-slate-400">
           <span class="rounded border border-sky-400/25 bg-sky-400/10 px-1.5 py-0.5 text-sky-300">
@@ -190,5 +192,36 @@ const isActive = (href: string) =>
         ManiaPulse · osu!mania模式社区赛事报道新闻网站 · 非 osu! 官方站点
       </div>
     </footer>
+    <script>
+      import { phaseAt, watchClock } from '../lib/schedule';
+
+      // Static Astro sections stay current without hydrating a site-wide React island.
+      const notices = document.querySelectorAll<HTMLElement>('[data-announcement]');
+      const registrations = document.querySelectorAll<HTMLElement>('[data-registration]');
+      const badges = document.querySelectorAll<HTMLElement>('[data-live-status]');
+      watchClock(now => {
+        let count = 0;
+        notices.forEach(el => {
+          const open = phaseAt(JSON.parse(el.dataset.announcement!), now) === 'open';
+          el.hidden = !open || count > 0;
+          if (open) count++;
+        });
+        registrations.forEach(el => {
+          el.hidden = phaseAt(JSON.parse(el.dataset.registration!), now) !== 'open';
+        });
+        document.querySelectorAll<HTMLElement>('[data-no-open]').forEach(el => el.hidden = count > 0);
+        const total = document.querySelector('[data-open-count]');
+        if (total) total.textContent = String(count);
+        badges.forEach(el => {
+          const phase = phaseAt(JSON.parse(el.dataset.liveStatus!), now);
+          if (el.dataset.phase === phase) return;
+          const template = el.querySelector<HTMLTemplateElement>(`template[data-badge="${phase}"]`);
+          if (template) {
+            el.firstElementChild?.replaceWith(template.content.cloneNode(true));
+            el.dataset.phase = phase;
+          }
+        });
+      });
+    </script>
   </body>
 </html>

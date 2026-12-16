@@ -7,7 +7,7 @@ import {
   ExternalLink,
   Hash,
 } from 'lucide-react';
-import type { BeatmapEntry, SlotCategory } from '../data/mappools';
+import type { BeatmapEntry, SlotCategory } from '../types/mappool';
 
 interface Props {
   maps: BeatmapEntry[];

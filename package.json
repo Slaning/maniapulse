@@ -5,9 +5,11 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node --test tests/data.test.mjs && astro build && node --test tests/site.test.mjs",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "npm run build && tsc --noEmit",
+    "test": "node --test tests/data.test.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.10",

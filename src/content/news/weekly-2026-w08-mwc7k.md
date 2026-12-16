@@ -4,6 +4,7 @@ summary: "MWC 7K 2026 总决赛周复盘：韩国队夺得第 10 届 7K 世界�
 pubDate: 2026-02-23
 category: "新闻"
 newsType: "新闻周报"
+tournamentSlugs: [mwc-7k-2026]
 author: "ManiaPulse 周报组"
 featured: false
 readTime: "4 分钟"

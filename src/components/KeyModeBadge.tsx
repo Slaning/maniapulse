@@ -1,4 +1,4 @@
-import type { KeyMode } from '../data/tournaments';
+import type { KeyMode } from '../types/tournament';
 
 interface Props {
   mode: KeyMode;

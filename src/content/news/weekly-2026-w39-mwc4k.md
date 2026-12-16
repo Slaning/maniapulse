@@ -4,6 +4,7 @@ summary: "MWC 4K 2026 总决赛周复盘：韩国队双杀美国队捧起第 13 
 pubDate: 2026-09-28
 category: "新闻"
 newsType: "新闻周报"
+tournamentSlugs: [mwc-4k-2026]
 author: "ManiaPulse 周报组"
 featured: false
 readTime: "4 分钟"

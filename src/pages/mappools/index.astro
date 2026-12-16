@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { MappoolIndex } from '../../components/MappoolIndex';
 import { mappoolGroups } from '../../data/mappools';
+import { poolSummary } from '../../lib/mappools';
 ---
 
 <BaseLayout
@@ -20,5 +21,5 @@ import { mappoolGroups } from '../../data/mappools';
     </p>
   </div>
 
-  <MappoolIndex client:load groups={mappoolGroups} />
+  <MappoolIndex client:load groups={mappoolGroups.map(poolSummary)} />
 </BaseLayout>
