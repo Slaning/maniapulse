@@ -1,0 +1,30 @@
+---
+import { formatDeadline, phaseAt, phaseBarStates, type Schedule } from '../lib/schedule';
+
+interface Props {
+  schedule: Schedule;
+}
+
+const { schedule } = Astro.props;
+const phase = phaseAt(schedule, Date.now());
+const states = phaseBarStates(phase);
+
+const deadline = formatDeadline(schedule.registrationDeadline);
+
+const steps = [
+  { key: 'open', label: '开放报名', detail: '' },
+  { key: 'closed', label: '报名截止', detail: deadline },
+  { key: 'ongoing', label: '正式开赛', detail: schedule.startDate },
+  { key: 'finished', label: '赛事结束', detail: schedule.endDate },
+] as const;
+---
+
+<div class="phase-bar" data-phase-bar={JSON.stringify(schedule)} data-phase={phase}>
+  {steps.map((step) => (
+    <div class="phase-step" data-step={step.key} data-state={states[step.key]}>
+      <span class="phase-dot"></span>
+      <span class="phase-label">{step.label}</span>
+      {step.detail && <span class="phase-detail">{step.detail}</span>}
+    </div>
+  ))}
+</div>

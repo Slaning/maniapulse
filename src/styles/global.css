@@ -159,6 +159,106 @@
   border-bottom: none;
 }
 
+.article-prose hr {
+  border: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  margin: 2rem 0;
+}
+
+.article-prose img {
+  border-radius: 0.75rem;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  max-width: 100%;
+  height: auto;
+}
+
+.article-prose pre {
+  background: var(--color-well);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  overflow-x: auto;
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+
+.article-prose pre code {
+  background: none;
+  padding: 0;
+  color: #cbd5e1;
+}
+
+/* Tournament schedule stage bar. States come from data-state so the static HTML
+   and the minute-by-minute refresh in BaseLayout share one set of styles. */
+.phase-bar {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 640px) {
+  .phase-bar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.phase-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(10, 13, 20, 0.6);
+  padding: 0.7rem 0.85rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.phase-dot {
+  height: 0.5rem;
+  width: 0.5rem;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.35);
+}
+
+.phase-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.phase-detail {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.phase-step[data-state="done"] {
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+.phase-step[data-state="done"] .phase-dot {
+  background: #38bdf8;
+}
+
+.phase-step[data-state="done"] .phase-label {
+  color: #e2e8f0;
+}
+
+.phase-step[data-state="current"] {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.phase-step[data-state="current"] .phase-dot {
+  background: #34d399;
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.18);
+}
+
+.phase-step[data-state="current"] .phase-label {
+  color: #6ee7b7;
+}
+
 /* Keyboard focus ring. Deliberately unlayered so it wins over `outline-none` utilities. */
 :focus-visible {
   outline: 2px solid rgba(56, 189, 248, 0.85);

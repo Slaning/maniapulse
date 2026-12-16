@@ -6,6 +6,7 @@ import {
   Sparkles,
   ExternalLink,
   Hash,
+  Music,
 } from 'lucide-react';
 import type { BeatmapEntry, SlotCategory } from '../types/mappool';
 
@@ -56,6 +57,51 @@ const slotStyles: Record<SlotCategory, { badge: string; bar: string; label: stri
   },
 };
 
+// Star rating bands, lightest to hardest. The bar length is relative to 8.00.
+const SR_CEILING = 8;
+const srTiers = [
+  { min: 0, label: '< 3.0', bar: 'bg-sky-400', text: 'text-sky-300' },
+  { min: 3, label: '3.0 – 3.99', bar: 'bg-emerald-400', text: 'text-emerald-300' },
+  { min: 4, label: '4.0 – 4.99', bar: 'bg-amber-400', text: 'text-amber-300' },
+  { min: 5, label: '5.0 – 5.99', bar: 'bg-orange-400', text: 'text-orange-300' },
+  { min: 6, label: '6.0 – 6.99', bar: 'bg-rose-400', text: 'text-rose-300' },
+  { min: 7, label: '≥ 7.0', bar: 'bg-fuchsia-400', text: 'text-fuchsia-300' },
+] as const;
+
+function srTier(sr: number) {
+  let tier: (typeof srTiers)[number] = srTiers[0];
+  for (const candidate of srTiers) {
+    if (sr >= candidate.min) tier = candidate;
+  }
+  return tier;
+}
+
+function BeatmapCover({ beatmapsetId }: { beatmapsetId: number }) {
+  const [failed, setFailed] = useState(false);
+
+  if (beatmapsetId <= 0 || failed) {
+    return (
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/80 text-slate-600">
+        <Music className="h-4 w-4" />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={`https://assets.ppy.sh/beatmaps/${beatmapsetId}/covers/list.jpg`}
+      alt=""
+      width={48}
+      height={48}
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className="h-12 w-12 shrink-0 rounded-lg border border-slate-800 object-cover"
+    />
+  );
+}
+
 export function MappoolRoundPost({ maps }: Props) {
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | SlotCategory>('ALL');
 
@@ -64,8 +110,77 @@ export function MappoolRoundPost({ maps }: Props) {
     return maps.filter((m) => m.category === categoryFilter);
   }, [maps, categoryFilter]);
 
+  const stats = useMemo(() => {
+    const srs = maps.map((m) => m.sr).filter((v): v is number => v !== undefined);
+    const bpms = maps.map((m) => m.bpm).filter((v): v is number => v !== undefined);
+    const average = (list: number[]) =>
+      list.length ? list.reduce((sum, value) => sum + value, 0) / list.length : undefined;
+    return {
+      count: maps.length,
+      srCount: srs.length,
+      srAvg: average(srs),
+      srMin: srs.length ? Math.min(...srs) : undefined,
+      srMax: srs.length ? Math.max(...srs) : undefined,
+      bpmAvg: average(bpms),
+      bpmMin: bpms.length ? Math.min(...bpms) : undefined,
+      bpmMax: bpms.length ? Math.max(...bpms) : undefined,
+    };
+  }, [maps]);
+
+  const usedTiers = useMemo(() => {
+    const present = new Set(
+      maps.filter((m) => m.sr !== undefined).map((m) => srTier(m.sr as number).label),
+    );
+    return srTiers.filter((tier) => present.has(tier.label));
+  }, [maps]);
+
   return (
     <div className="space-y-4">
+      {/* Round Overview */}
+      <div className="rounded-xl border border-slate-800/90 bg-panel/95 p-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="rounded-lg border border-slate-800/80 bg-inset px-3 py-2.5">
+            <div className="text-[11px] text-slate-400">谱面数</div>
+            <div className="mt-0.5 font-mono-num text-lg font-extrabold text-white">
+              {stats.count}
+            </div>
+          </div>
+          <div className="rounded-lg border border-slate-800/80 bg-inset px-3 py-2.5">
+            <div className="text-[11px] text-slate-400">平均 SR</div>
+            <div className="mt-0.5 font-mono-num text-lg font-extrabold text-amber-300">
+              {stats.srAvg !== undefined ? stats.srAvg.toFixed(2) : '—'}
+            </div>
+          </div>
+          <div className="rounded-lg border border-slate-800/80 bg-inset px-3 py-2.5">
+            <div className="text-[11px] text-slate-400">SR 区间</div>
+            <div className="mt-0.5 font-mono-num text-sm font-bold text-slate-200">
+              {stats.srMin !== undefined && stats.srMax !== undefined
+                ? `${stats.srMin.toFixed(2)} – ${stats.srMax.toFixed(2)}`
+                : '—'}
+            </div>
+          </div>
+          <div className="rounded-lg border border-slate-800/80 bg-inset px-3 py-2.5">
+            <div className="text-[11px] text-slate-400">平均 BPM</div>
+            <div className="mt-0.5 font-mono-num text-lg font-extrabold text-sky-300">
+              {stats.bpmAvg !== undefined ? Math.round(stats.bpmAvg) : '—'}
+            </div>
+          </div>
+        </div>
+
+        {usedTiers.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-800/80 pt-3 text-[11px] text-slate-400">
+            <span className="font-semibold uppercase tracking-wider text-slate-500">SR 色条</span>
+            {usedTiers.map((tier) => (
+              <span key={tier.label} className="inline-flex items-center gap-1.5">
+                <span className={`h-1.5 w-4 rounded-full ${tier.bar}`} />
+                <span className="font-mono-num">{tier.label}</span>
+              </span>
+            ))}
+            <span className="text-slate-500">· 条长相对 8.00 星</span>
+          </div>
+        )}
+      </div>
+
       {/* Slot Category Filter Bar */}
       <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800/90 bg-panel/95 p-3">
         <button
@@ -109,6 +224,7 @@ export function MappoolRoundPost({ maps }: Props) {
             : m.beatmapId > 0
               ? `https://osu.ppy.sh/b/${m.beatmapId}`
               : undefined;
+          const tier = m.sr !== undefined ? srTier(m.sr) : undefined;
 
           return (
             <div
@@ -125,6 +241,7 @@ export function MappoolRoundPost({ maps }: Props) {
                   >
                     {m.slot}
                   </span>
+                  <BeatmapCover beatmapsetId={m.beatmapsetId} />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       {beatmapUrl ? (
@@ -169,10 +286,18 @@ export function MappoolRoundPost({ maps }: Props) {
                 {/* Stats + Beatmap Link */}
                 <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0">
                   <div className="flex items-center gap-3 font-mono-num text-xs">
-                    {m.sr !== undefined && (
-                      <div className="flex items-center gap-1 text-amber-300" title="Star Rating">
-                        <Star className="h-3.5 w-3.5 fill-amber-300/80" />
-                        <span className="font-bold">{m.sr.toFixed(2)}</span>
+                    {m.sr !== undefined && tier && (
+                      <div className="flex flex-col gap-1" title="Star Rating">
+                        <div className={`flex items-center gap-1 ${tier.text}`}>
+                          <Star className="h-3.5 w-3.5 fill-current" />
+                          <span className="font-bold">{m.sr.toFixed(2)}</span>
+                        </div>
+                        <div className="h-1 w-16 overflow-hidden rounded-full bg-slate-800">
+                          <div
+                            className={`h-full rounded-full ${tier.bar}`}
+                            style={{ width: `${Math.min(100, (m.sr / SR_CEILING) * 100)}%` }}
+                          />
+                        </div>
                       </div>
                     )}
                     {m.bpm !== undefined && (

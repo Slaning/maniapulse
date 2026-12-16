@@ -1,0 +1,14 @@
+---
+import { countdownText } from '../lib/schedule';
+
+interface Props {
+  deadline: string;
+  class?: string;
+}
+
+const { deadline, class: className = '' } = Astro.props;
+// Rendered at build time; BaseLayout refreshes it every minute from the same helper.
+const initial = countdownText(deadline, Date.now());
+---
+
+{initial && <span data-countdown={deadline} class={className}>{initial}</span>}

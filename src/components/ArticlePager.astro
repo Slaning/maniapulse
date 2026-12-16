@@ -1,0 +1,48 @@
+---
+interface PagerLink {
+  href: string;
+  title: string;
+  date: string;
+}
+
+interface Props {
+  prev?: PagerLink;
+  next?: PagerLink;
+  accent?: 'sky' | 'amber';
+}
+
+const { prev, next, accent = 'sky' } = Astro.props;
+const hoverText = accent === 'amber' ? 'group-hover:text-amber-300' : 'group-hover:text-sky-300';
+---
+
+{(prev || next) && (
+  <nav aria-label="上下篇导航" class="mt-10 grid gap-3 sm:grid-cols-2">
+    {prev ? (
+      <a
+        href={prev.href}
+        class="group rounded-xl border border-slate-800/90 bg-surface/95 p-4 transition hover:border-slate-700 hover:bg-surface-hover"
+      >
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">← 上一篇</div>
+        <div class={`mt-1.5 text-sm font-semibold leading-snug text-slate-100 transition ${hoverText}`}>
+          {prev.title}
+        </div>
+        <div class="mt-1 font-mono-num text-[11px] text-slate-400">{prev.date}</div>
+      </a>
+    ) : (
+      <div class="hidden sm:block" />
+    )}
+
+    {next && (
+      <a
+        href={next.href}
+        class="group rounded-xl border border-slate-800/90 bg-surface/95 p-4 transition hover:border-slate-700 hover:bg-surface-hover sm:text-right"
+      >
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">下一篇 →</div>
+        <div class={`mt-1.5 text-sm font-semibold leading-snug text-slate-100 transition ${hoverText}`}>
+          {next.title}
+        </div>
+        <div class="mt-1 font-mono-num text-[11px] text-slate-400">{next.date}</div>
+      </a>
+    )}
+  </nav>
+)}

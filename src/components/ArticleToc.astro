@@ -1,0 +1,28 @@
+---
+interface Props {
+  items: { depth: number; slug: string; text: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <nav
+    aria-label="文章目录"
+    class="rounded-2xl border border-slate-800/90 bg-panel/95 p-4"
+  >
+    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">本文目录</h2>
+    <ul class="mt-3 space-y-1.5 text-xs">
+      {items.map((item) => (
+        <li class={item.depth === 3 ? 'pl-3' : ''}>
+          <a
+            href={`#${item.slug}`}
+            class="block rounded-md px-2 py-1 leading-relaxed text-slate-400 transition hover:bg-slate-800/70 hover:text-sky-300"
+          >
+            {item.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

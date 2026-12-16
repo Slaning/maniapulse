@@ -205,12 +205,14 @@ const isActive = (href: string) =>
       </div>
     </footer>
     <script>
-      import { phaseAt, watchClock } from '../lib/schedule';
+      import { phaseAt, watchClock, countdownText, phaseBarStates, type PhaseStep } from '../lib/schedule';
 
       // Static Astro sections stay current without hydrating a site-wide React island.
       const notices = document.querySelectorAll<HTMLElement>('[data-announcement]');
       const registrations = document.querySelectorAll<HTMLElement>('[data-registration]');
       const badges = document.querySelectorAll<HTMLElement>('[data-live-status]');
+      const countdowns = document.querySelectorAll<HTMLElement>('[data-countdown]');
+      const phaseBars = document.querySelectorAll<HTMLElement>('[data-phase-bar]');
       watchClock(now => {
         let count = 0;
         notices.forEach(el => {
@@ -232,6 +234,19 @@ const isActive = (href: string) =>
             el.firstElementChild?.replaceWith(template.content.cloneNode(true));
             el.dataset.phase = phase;
           }
+        });
+        countdowns.forEach(el => {
+          const text = countdownText(el.dataset.countdown!, now);
+          if (text) el.textContent = text;
+        });
+        phaseBars.forEach(bar => {
+          const phase = phaseAt(JSON.parse(bar.dataset.phaseBar!), now);
+          if (bar.dataset.phase === phase) return;
+          bar.dataset.phase = phase;
+          const states = phaseBarStates(phase);
+          bar.querySelectorAll<HTMLElement>('[data-step]').forEach(step => {
+            step.dataset.state = states[step.dataset.step as PhaseStep];
+          });
         });
       });
     </script>

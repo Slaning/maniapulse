@@ -1,4 +1,4 @@
-import type { Tournament, TournamentStatus } from '../types/tournament';
+import type { KeyMode, Tournament, TournamentStatus } from '../types/tournament';
 
 export type Schedule = Pick<
   Tournament,
@@ -44,6 +44,83 @@ export const statusLabels: Record<Phase, string> = {
   upcoming: '未开放选手报名',
   closed: '报名已截止，待开赛',
 };
+
+/* ---------- Schedule stage bar ---------- */
+
+export type PhaseStep = 'open' | 'closed' | 'ongoing' | 'finished';
+export type StepState = 'done' | 'current' | 'todo';
+
+export const phaseSteps: PhaseStep[] = ['open', 'closed', 'ongoing', 'finished'];
+
+/** Maps the current phase onto the four stages shown in the tournament stage bar. */
+export function phaseBarStates(phase: Phase): Record<PhaseStep, StepState> {
+  const index = phaseSteps.indexOf(phase as PhaseStep);
+  const states = {} as Record<PhaseStep, StepState>;
+  for (const [i, step] of phaseSteps.entries()) {
+    if (index === -1) states[step] = 'todo';
+    else if (phase === 'finished') states[step] = 'done';
+    else states[step] = i < index ? 'done' : i === index ? 'current' : 'todo';
+  }
+  return states;
+}
+
+/* ---------- Registration countdown ---------- */
+
+/** Returns an empty string when the deadline is not a real timestamp (e.g. 待公布). */
+export function countdownText(deadline: string, now: number): string {
+  if (!deadline.includes('T')) return '';
+  const target = Date.parse(deadline);
+  if (!Number.isFinite(target)) return '';
+  const diff = target - now;
+  if (diff <= 0) return '报名已截止';
+  const minutes = Math.floor(diff / 60000);
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const mins = minutes % 60;
+  if (days > 0) return `还剩 ${days} 天 ${hours} 小时`;
+  if (hours > 0) return `还剩 ${hours} 小时 ${mins} 分`;
+  return `还剩 ${mins} 分钟`;
+}
+
+/* ---------- Upcoming milestones ---------- */
+
+export interface Milestone {
+  slug: string;
+  shortName: string;
+  keyMode: KeyMode;
+  kind: 'deadline' | 'start' | 'end';
+  label: string;
+  at: number;
+  display: string;
+}
+
+/** Next registration deadlines, starts and ends across all tournaments, soonest first. */
+export function upcomingMilestones(list: Tournament[], now: number, limit = 5): Milestone[] {
+  const items: Milestone[] = [];
+  for (const t of list) {
+    const push = (
+      kind: Milestone['kind'],
+      label: string,
+      at: number,
+      display: string,
+    ) => {
+      if (!Number.isFinite(at) || at < now) return;
+      items.push({ slug: t.slug, shortName: t.shortName, keyMode: t.keyMode, kind, label, at, display });
+    };
+
+    if (t.registrationDeadline.includes('T')) {
+      push(
+        'deadline',
+        '报名截止',
+        Date.parse(t.registrationDeadline),
+        formatDeadline(t.registrationDeadline).slice(5),
+      );
+    }
+    push('start', '开赛', Date.parse(`${t.startDate}T00:00:00Z`), t.startDate.slice(5));
+    push('end', '结束', Date.parse(`${t.endDate}T00:00:00Z`) + 86400000, t.endDate.slice(5));
+  }
+  return items.sort((a, b) => a.at - b.at).slice(0, limit);
+}
 
 export function watchClock(update: (now: number) => void) {
   let timer: number;
