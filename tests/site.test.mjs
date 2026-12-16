@@ -7,7 +7,9 @@ const read = (path) => readFileSync(join('dist', path), 'utf8');
 const pages = readdirSync('dist', { recursive: true })
   .filter((p) => p.endsWith('.html'))
   .map((p) => p.split(sep).join('/'));
-const zhPages = pages.filter((p) => !p.startsWith('en/'));
+// lab.html 是临时的单语言视觉样板页，不参与中英一致性检查（选完配色后会删除）
+const labPages = pages.filter((p) => p === 'lab.html');
+const zhPages = pages.filter((p) => !p.startsWith('en/') && !labPages.includes(p));
 const enPages = pages.filter((p) => p.startsWith('en/'));
 const route = (p) => p.replace(/index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '');
 const links = (html) => Array.from(html.matchAll(/<a\b[^>]*?\bhref="(\/[^"]*)"/g), (m) => m[1]);
