@@ -79,7 +79,7 @@ html[data-theme="night"] {
   --glass-shadow: rgba(3, 5, 20, 0.45);
   --glass-edge-1: rgba(200, 212, 255, 0.8);
   --glass-edge-2: rgba(120, 220, 255, 0.4);
-  --glass-spot: rgba(200, 212, 255, 0.24);
+  --glass-spot: rgba(200, 212, 255, 0.11);
   --blob-1: #4f6bff;
   --blob-2: #22d3ee;
   --blob-3: #a855f7;
@@ -153,7 +153,7 @@ html[data-theme="day"] {
   --glass-shadow: rgba(60, 80, 160, 0.14);
   --glass-edge-1: rgba(255, 255, 255, 1);
   --glass-edge-2: rgba(120, 140, 220, 0.45);
-  --glass-spot: rgba(255, 255, 255, 0.75);
+  --glass-spot: rgba(255, 255, 255, 0.42);
   --blob-1: #67e8f9;
   --blob-2: #c4b5fd;
   --blob-3: #fbcfe8;
@@ -328,9 +328,9 @@ html[data-theme="day"] {
   opacity: 0;
   transition: opacity 0.25s;
   background: radial-gradient(
-    260px circle at var(--mx, 30%) var(--my, 0%),
+    110px circle at var(--mx, 30%) var(--my, 0%),
     var(--glass-spot),
-    transparent 62%
+    transparent 72%
   );
 }
 
