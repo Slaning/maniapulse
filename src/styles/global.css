@@ -108,7 +108,7 @@ html[data-theme="day"] {
   --color-slate-200: #1a3147;
   --color-slate-300: #2e455b;
   --color-slate-400: #4b6278;
-  --color-slate-500: #7a90a4;
+  --color-slate-500: #5d7386;
   --color-slate-600: #8fa3b6;
   --color-slate-700: #c2d2e0;
   --color-slate-800: #d7e3ee;
@@ -285,8 +285,8 @@ html[data-theme="day"] {
   position: relative;
   border-radius: var(--glass-radius, 1.375rem);
   background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
   box-shadow:
     inset 0 1px 0 var(--glass-hi),
     inset 0 -1px 0 var(--glass-hi),
@@ -334,8 +334,10 @@ html[data-theme="day"] {
   );
 }
 
-.glass:hover::after {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .glass:hover::after {
+    opacity: 1;
+  }
 }
 
 /* Full-bleed bars (header, footer) keep square corners and no hover morph. */
@@ -370,8 +372,11 @@ html[data-theme="day"] {
     animation: blob-drift-d 26s ease-in-out infinite alternate;
   }
 
-  .glass::before {
-    animation: glass-sweep 14s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .glass:hover::before {
+    animation: glass-sweep 5s ease-in-out infinite;
   }
 
   .glass:not(.glass-bar):hover {
@@ -399,6 +404,11 @@ html[data-theme="day"] {
   font-weight: 700;
   color: var(--color-slate-100);
   letter-spacing: -0.01em;
+}
+
+.article-prose h2,
+.article-prose h3 {
+  scroll-margin-top: 6rem;
 }
 
 .article-prose h3 {
