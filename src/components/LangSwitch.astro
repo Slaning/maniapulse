@@ -36,7 +36,8 @@ const options = locales.map((code) => ({
       <path d="M2 12h20"></path>
       <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
     </svg>
-    <span>{localeMeta[locale].label}</span>
+    <span class="sm:hidden">{localeMeta[locale].short}</span>
+    <span class="hidden whitespace-nowrap sm:inline">{localeMeta[locale].label}</span>
     <svg
       class="h-3 w-3 text-slate-500"
       viewBox="0 0 24 24"

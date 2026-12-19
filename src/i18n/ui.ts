@@ -38,6 +38,7 @@ export const ui = {
     // Home
     'home.readFull': '阅读完整报道 →',
     'home.enterHall': '进入独立赛事大厅 ({count})',
+    'home.heroCountdown': '报名截止 ·',
     'home.statOpen': '选手报名中',
     'home.statOpenSub': '场 4K / 7K 赛事 →',
     'home.statPools': '最新赛事图池',
@@ -100,6 +101,7 @@ export const ui = {
     'card.deadline': '报名截止 (北京时间)',
     'card.deadlineShort': '截止 {date} 北京时间',
     'card.schedule': '赛程周期',
+    'card.scheduleShort': '赛程 {start} ~ {end}',
     'card.host': '主办：{host}',
     'card.viewDetail': '查看详情 →',
     'card.regForm': '报名表',
@@ -327,6 +329,7 @@ export const ui = {
     // Home
     'home.readFull': 'Read the full story →',
     'home.enterHall': 'Open the tournament hall ({count})',
+    'home.heroCountdown': 'Registration ·',
     'home.statOpen': 'Registration open',
     'home.statOpenSub': '4K / 7K events →',
     'home.statPools': 'Latest mappools',
@@ -389,6 +392,7 @@ export const ui = {
     'card.deadline': 'Registration deadline (UTC+8)',
     'card.deadlineShort': 'Deadline {date} (UTC+8)',
     'card.schedule': 'Schedule',
+    'card.scheduleShort': 'Schedule {start} – {end}',
     'card.host': 'Host: {host}',
     'card.viewDetail': 'View details →',
     'card.regForm': 'Registration',

@@ -67,7 +67,7 @@ export function TournamentCard({ t: card, phase, board, locale }: Props) {
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-400">{card.summary}</p>
 
         {/* Metadata Grid */}
-        <dl className="mt-4 grid grid-cols-2 gap-2.5 rounded-xl bg-inset/80 p-3 text-xs">
+        <dl className="mt-4 grid grid-cols-2 gap-2.5 rounded-xl bg-inset/45 p-3 text-xs">
           <div>
             <dt className="flex items-center gap-1 text-slate-400">
               <Users className="h-3.5 w-3.5" /> {tr(locale, 'card.format')}
@@ -143,23 +143,36 @@ export function TournamentCard({ t: card, phase, board, locale }: Props) {
       <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-400">{card.summary}</p>
 
       {/* Compact Tournament Metadata */}
-      <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-inset/80 px-3 py-2.5 text-xs sm:grid-cols-3">
-        <div className="flex items-center gap-1.5 text-slate-300">
+      <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-inset/45 px-3 py-2.5 text-xs sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <div className="flex min-w-0 items-center gap-1.5 text-slate-300">
           <Users className="h-3.5 w-3.5 shrink-0 text-slate-400" />
           <span className="truncate">{card.format}</span>
         </div>
-        <div className="flex items-center gap-1.5 text-slate-300" title={card.rankRange}>
+        <div className="flex min-w-0 items-center gap-1.5 text-slate-300" title={card.rankRange}>
           <Trophy className="h-3.5 w-3.5 shrink-0 text-slate-400" />
           <span className="truncate">{card.rankRange}</span>
         </div>
-        <div className="flex items-center gap-1.5 font-mono-num text-emerald-300">
-          <CalendarClock className="h-3.5 w-3.5 shrink-0 text-emerald-400/70" />
-          <span>
-            {/^\d{4}-/.test(deadline)
-              ? tf(locale, 'card.deadlineShort', { date: deadline.slice(5) })
-              : deadline}
-          </span>
-        </div>
+        {/* Once an event has started the passed deadline is noise; show its schedule instead. */}
+        {phase === 'ongoing' || phase === 'finished' ? (
+          <div className="flex items-center gap-1.5 whitespace-nowrap font-mono-num text-sky-300">
+            <CalendarClock className="h-3.5 w-3.5 shrink-0 text-sky-400/70" />
+            <span>
+              {tf(locale, 'card.scheduleShort', {
+                start: card.startDate.slice(5),
+                end: card.endDate.slice(5),
+              })}
+            </span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5 whitespace-nowrap font-mono-num text-emerald-300">
+            <CalendarClock className="h-3.5 w-3.5 shrink-0 text-emerald-400/70" />
+            <span>
+              {/^\d{4}-/.test(deadline)
+                ? tf(locale, 'card.deadlineShort', { date: deadline.slice(5) })
+                : deadline}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Quick External Links */}
