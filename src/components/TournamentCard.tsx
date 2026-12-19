@@ -23,6 +23,13 @@ const boardBorder: Record<TournamentCardData['accentColor'], string> = {
   amber: 'border-t-amber-400',
   emerald: 'border-t-emerald-400',
 };
+// Hover ring in the event's own accent (see .glass-* in global.css).
+const hoverAccent: Record<TournamentCardData['accentColor'], string> = {
+  cyan: 'glass-sky',
+  fuchsia: 'glass-fuchsia',
+  amber: 'glass-amber',
+  emerald: 'glass-emerald',
+};
 
 interface Props {
   t: TournamentCardData;
@@ -35,7 +42,7 @@ export function TournamentCard({ t: card, phase, board, locale }: Props) {
   const detailHref = localePath(locale, `/tournaments/${card.slug}`);
   return board ? (
     <article
-      className={`glass flex flex-col justify-between border-t-2 ${boardBorder[card.accentColor]} p-5 transition hover:border-slate-700`}
+      className={`glass ${hoverAccent[card.accentColor]} flex flex-col justify-between border-t-2 ${boardBorder[card.accentColor]} p-5 transition`}
     >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -103,7 +110,7 @@ export function TournamentCard({ t: card, phase, board, locale }: Props) {
     </article>
   ) : (
     <article
-      className={`glass border-l-2 ${accentBorder[card.accentColor]} p-4 transition duration-200 hover:border-slate-700`}
+      className={`glass ${hoverAccent[card.accentColor]} border-l-2 ${accentBorder[card.accentColor]} p-4 transition duration-200`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">

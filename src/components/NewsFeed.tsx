@@ -106,7 +106,7 @@ export function NewsFeed({ items, renderedAt, locale }: Props) {
         </FilterRow>
       </div>
       {results.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 bg-bar p-10 text-center text-sm text-slate-400">
+        <div className="glass p-10 text-center text-sm text-slate-400">
           {t(locale, 'filter.empty')}
         </div>
       ) : (

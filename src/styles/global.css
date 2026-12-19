@@ -74,6 +74,15 @@ html[data-theme="night"] {
   --color-purple-400: #c39bff;
   --color-purple-500: #ad82ff;
 
+  /* Slot (EX / Stage) and star-rating colours on mappool round pages. */
+  --color-orange-300: #ffc59a;
+  --color-orange-400: #ffa266;
+  --color-orange-500: #fb8a45;
+
+  --color-teal-300: #7eeadb;
+  --color-teal-400: #3fd8c4;
+  --color-teal-500: #19b8a6;
+
   --glass-bg: rgba(20, 26, 64, 0.62);
   --glass-hi: rgba(255, 255, 255, 0.18);
   --glass-shadow: rgba(3, 5, 20, 0.45);
@@ -147,6 +156,16 @@ html[data-theme="day"] {
   --color-purple-300: #be185d;
   --color-purple-400: #db2777;
   --color-purple-500: #be185d;
+
+  /* 300 is text; 400 is the SR / slot bar, kept brighter so it does not blur
+     into the amber (4.0–4.99) band. */
+  --color-orange-300: #c2410c;
+  --color-orange-400: #ea580c;
+  --color-orange-500: #ea580c;
+
+  --color-teal-300: #0f766e;
+  --color-teal-400: #0f766e;
+  --color-teal-500: #0d9488;
 
   --glass-bg: rgba(255, 255, 255, 0.66);
   --glass-hi: rgba(255, 255, 255, 0.95);
@@ -291,9 +310,49 @@ html[data-theme="day"] {
     inset 0 1px 0 var(--glass-hi),
     inset 0 -1px 0 var(--glass-hi),
     0 16px 40px var(--glass-shadow);
+  /* Unlayered, so this replaces any `transition` utility on the element: list every
+     property glass cards animate, including `translate` for hover lifts. */
   transition:
     border-radius 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 0.35s ease;
+    background-color 0.35s ease,
+    box-shadow 0.25s ease,
+    translate 0.2s ease;
+}
+
+/* Opt-in hover accent for clickable glass cards. Glass has no border, so
+   `hover:border-*` utilities do nothing; these draw a 1px ring in the accent instead. */
+.glass-hover,
+.glass-sky,
+.glass-fuchsia,
+.glass-emerald,
+.glass-amber {
+  --glass-accent: var(--glass-edge-2);
+}
+
+.glass-sky {
+  --glass-accent: var(--color-sky-400);
+}
+
+.glass-fuchsia {
+  --glass-accent: var(--color-fuchsia-400);
+}
+
+.glass-emerald {
+  --glass-accent: var(--color-emerald-400);
+}
+
+.glass-amber {
+  --glass-accent: var(--color-amber-400);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass:is(.glass-hover, .glass-sky, .glass-fuchsia, .glass-emerald, .glass-amber):hover {
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      inset 0 -1px 0 var(--glass-hi),
+      0 0 0 1px color-mix(in oklab, var(--glass-accent) 55%, transparent),
+      0 18px 44px var(--glass-shadow);
+  }
 }
 
 /* Light sweeping slowly along the glass edge. */

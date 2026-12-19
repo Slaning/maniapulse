@@ -40,12 +40,14 @@ const heroGlow =
     : tournament.keyMode === '4K'
       ? 'bg-sky-500/15'
       : 'bg-amber-500/12';
-const heroGradient =
+// Drawn on an overlay layer: .glass owns the `background` shorthand, so a gradient
+// utility on the section itself would never show.
+const heroWash =
   tournament.keyMode === '7K'
-    ? 'from-[#171128] via-[#0d111c] to-[#0c101a]'
+    ? 'from-fuchsia-500/14'
     : tournament.keyMode === '4K'
-      ? 'from-[#101a2b] via-[#0d111c] to-[#0c101a]'
-      : 'from-[#1a1710] via-[#0d111c] to-[#0c101a]';
+      ? 'from-sky-500/14'
+      : 'from-amber-500/12';
 
 interface LinkItem {
   href: string;
@@ -130,12 +132,8 @@ const poolLabel = linkedPoolGroup
   </div>
 
   <!-- Header Banner -->
-  <section
-    class:list={[
-      'glass relative overflow-hidden p-6 sm:p-8',
-      heroGradient,
-    ]}
-  >
+  <section class="glass relative overflow-hidden p-6 sm:p-8">
+    <div class={`pointer-events-none absolute inset-0 bg-gradient-to-br ${heroWash} via-transparent to-transparent`}></div>
     <div class={`pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full blur-3xl ${heroGlow}`}></div>
 
     <div class="relative">

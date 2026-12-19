@@ -223,7 +223,7 @@ const deadlineNote = (event: LocalizedTournament) =>
             <a
               data-registration={JSON.stringify(scheduleOf(event))}
               href={localePath(locale, `/tournaments/${event.slug}`)}
-              class="glass block p-3.5 transition hover:border-emerald-400/40"
+              class="glass glass-emerald block p-3.5 transition"
             >
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5">
@@ -257,7 +257,7 @@ const deadlineNote = (event: LocalizedTournament) =>
             href="https://osu.ppy.sh/community/forums/55"
             target="_blank"
             rel="noreferrer"
-            class="glass group block p-4 transition hover:border-sky-400/45"
+            class="glass glass-sky group block p-4 transition"
           >
             <div class="flex items-center justify-between gap-2">
               <span class="font-semibold text-slate-100 transition group-hover:text-sky-300">
@@ -274,7 +274,7 @@ const deadlineNote = (event: LocalizedTournament) =>
             href="https://osumania-ladder.pages.dev/"
             target="_blank"
             rel="noreferrer"
-            class="glass group block p-4 transition hover:border-fuchsia-400/45"
+            class="glass glass-fuchsia group block p-4 transition"
           >
             <div class="flex items-center justify-between gap-2">
               <span class="font-semibold text-slate-100 transition group-hover:text-fuchsia-300">
@@ -312,7 +312,7 @@ const deadlineNote = (event: LocalizedTournament) =>
         return (
           <a
             href={localePath(locale, `/mappools/${group.tournamentSlug}`)}
-            class="glass group p-5 transition hover:-translate-y-0.5 hover:border-fuchsia-400/40"
+            class="glass glass-fuchsia group p-5 transition hover:-translate-y-0.5"
           >
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">

@@ -115,7 +115,7 @@ const next = position > 0 ? toLink(siblings[position - 1]) : undefined;
         {linked.map((linkedTournament) => (
           <a
             href={localePath(locale, `/tournaments/${linkedTournament.slug}`)}
-            class="glass mt-6 flex items-center justify-between gap-4 p-4 transition hover:border-sky-400/50"
+            class="glass glass-sky mt-6 flex items-center justify-between gap-4 p-4 transition"
           >
             <div>
               <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">

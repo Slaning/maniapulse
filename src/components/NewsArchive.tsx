@@ -70,7 +70,7 @@ export function NewsArchive({ items, renderedAt, locale }: Props) {
 
       {/* News Cards */}
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 bg-bar p-12 text-center text-sm text-slate-400">
+        <div className="glass p-12 text-center text-sm text-slate-400">
           {tf(locale, 'news.empty', { type: tabLabel(activeType) })}
         </div>
       ) : (

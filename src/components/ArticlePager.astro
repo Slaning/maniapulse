@@ -17,6 +17,7 @@ interface Props {
 
 const { prev, next, accent = 'sky', locale } = Astro.props;
 const hoverText = accent === 'amber' ? 'group-hover:text-amber-300' : 'group-hover:text-sky-300';
+const hoverRing = accent === 'amber' ? 'glass-amber' : 'glass-sky';
 ---
 
 {(prev || next) && (
@@ -24,7 +25,7 @@ const hoverText = accent === 'amber' ? 'group-hover:text-amber-300' : 'group-hov
     {prev ? (
       <a
         href={prev.href}
-        class="glass group p-4 transition hover:border-slate-700"
+        class={`glass ${hoverRing} group p-4 transition`}
       >
         <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t(locale, 'article.prev')}</div>
         <div class={`mt-1.5 text-sm font-semibold leading-snug text-slate-100 transition ${hoverText}`}>
@@ -39,7 +40,7 @@ const hoverText = accent === 'amber' ? 'group-hover:text-amber-300' : 'group-hov
     {next && (
       <a
         href={next.href}
-        class="glass group p-4 transition hover:border-slate-700 sm:text-right"
+        class={`glass ${hoverRing} group p-4 transition sm:text-right`}
       >
         <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t(locale, 'article.next')}</div>
         <div class={`mt-1.5 text-sm font-semibold leading-snug text-slate-100 transition ${hoverText}`}>

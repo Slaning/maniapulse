@@ -84,7 +84,7 @@ export function MappoolIndex({ groups, locale }: Props) {
 
       {/* Level-1 Tournament Cards with Nested Level-2 Round Post Links */}
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 bg-bar p-12 text-center text-sm text-slate-400">
+        <div className="glass p-12 text-center text-sm text-slate-400">
           {t(locale, 'mappool.empty')}
         </div>
       ) : (
@@ -100,7 +100,7 @@ export function MappoolIndex({ groups, locale }: Props) {
                 className="glass overflow-hidden"
               >
                 {/* Level 1 Header: Tournament */}
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800/80 bg-bar p-5">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800/80 bg-inset/45 p-5">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <KeyModeBadge mode={group.keyMode} size="md" locale={locale} />

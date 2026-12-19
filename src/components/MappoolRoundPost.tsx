@@ -234,7 +234,7 @@ export function MappoolRoundPost({ maps, locale }: Props) {
           return (
             <div
               key={`${m.slot}-${m.beatmapId}-${m.title}`}
-              className="glass group relative overflow-hidden p-4 transition hover:border-slate-700"
+              className="glass glass-hover group relative overflow-hidden p-4 transition"
             >
               <div className={`absolute bottom-0 left-0 top-0 w-1 ${style.bar}`} />
 

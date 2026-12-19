@@ -122,7 +122,7 @@ export function TournamentBoard({ tournaments, renderedAt, locale }: Props) {
 
       {/* Cards Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-800 bg-bar p-12 text-center text-sm text-slate-400">
+        <div className="glass p-12 text-center text-sm text-slate-400">
           {t(locale, 'board.empty')}
         </div>
       ) : (
