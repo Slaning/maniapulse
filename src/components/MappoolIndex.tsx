@@ -140,7 +140,8 @@ export function MappoolIndex({ groups, locale }: Props) {
                 </div>
 
                 {/* Level 2 Compact Grid of Round Posts */}
-                <div className="grid divide-y divide-slate-800/60 md:grid-cols-2 md:divide-y-0">
+                {/* Explicit minmax(0,1fr) columns: an implicit track grows to the untruncated round name and pushes the buttons off phones. */}
+                <div className="grid grid-cols-1 divide-y divide-slate-800/60 md:grid-cols-2 md:divide-y-0">
                   {group.rounds.map((round) => {
                     const roundHref = localePath(
                       locale,

@@ -84,7 +84,7 @@ function BeatmapCover({ beatmapsetId }: { beatmapsetId: number }) {
 
   if (beatmapsetId <= 0 || failed) {
     return (
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/80 text-slate-600">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-slate-700/40 bg-inset/50 text-slate-600">
         <Music className="h-4 w-4" />
       </div>
     );
@@ -142,19 +142,19 @@ export function MappoolRoundPost({ maps, locale }: Props) {
       {/* Round Overview */}
       <div className="glass p-4">
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <div className="rounded-lg border border-slate-800/80 bg-inset px-3 py-2.5">
+          <div className="rounded-lg border border-slate-700/40 bg-inset/40 px-3 py-2.5">
             <div className="text-[11px] text-slate-400">{t(locale, 'round.maps')}</div>
             <div className="mt-0.5 font-mono-num text-lg font-extrabold text-white">
               {stats.count}
             </div>
           </div>
-          <div className="rounded-lg border border-slate-800/80 bg-inset px-3 py-2.5">
+          <div className="rounded-lg border border-slate-700/40 bg-inset/40 px-3 py-2.5">
             <div className="text-[11px] text-slate-400">{t(locale, 'round.avgSr')}</div>
             <div className="mt-0.5 font-mono-num text-lg font-extrabold text-amber-300">
               {stats.srAvg !== undefined ? stats.srAvg.toFixed(2) : '—'}
             </div>
           </div>
-          <div className="rounded-lg border border-slate-800/80 bg-inset px-3 py-2.5">
+          <div className="rounded-lg border border-slate-700/40 bg-inset/40 px-3 py-2.5">
             <div className="text-[11px] text-slate-400">{t(locale, 'round.srRange')}</div>
             <div className="mt-0.5 font-mono-num text-sm font-bold text-slate-200">
               {stats.srMin !== undefined && stats.srMax !== undefined
@@ -162,7 +162,7 @@ export function MappoolRoundPost({ maps, locale }: Props) {
                 : '—'}
             </div>
           </div>
-          <div className="rounded-lg border border-slate-800/80 bg-inset px-3 py-2.5">
+          <div className="rounded-lg border border-slate-700/40 bg-inset/40 px-3 py-2.5">
             <div className="text-[11px] text-slate-400">{t(locale, 'round.avgBpm')}</div>
             <div className="mt-0.5 font-mono-num text-lg font-extrabold text-sky-300">
               {stats.bpmAvg !== undefined ? Math.round(stats.bpmAvg) : '—'}
@@ -187,11 +187,13 @@ export function MappoolRoundPost({ maps, locale }: Props) {
       </div>
 
       {/* Slot Category Filter Bar */}
-      <div className="glass flex flex-wrap items-center gap-1.5 p-3">
+      {/* One swipeable line on phones instead of three wrapped rows. */}
+      <div className="glass no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto p-3 sm:flex-wrap">
         <button
           type="button"
+          aria-pressed={categoryFilter === 'ALL'}
           onClick={() => setCategoryFilter('ALL')}
-          className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold transition ${
+          className={`shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1 text-xs font-semibold transition ${
             categoryFilter === 'ALL'
               ? 'bg-white text-slate-950'
               : 'bg-slate-800/70 text-slate-300 hover:bg-slate-800'
@@ -206,8 +208,9 @@ export function MappoolRoundPost({ maps, locale }: Props) {
             <button
               key={cat}
               type="button"
+              aria-pressed={categoryFilter === cat}
               onClick={() => setCategoryFilter(cat)}
-              className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold transition ${
+              className={`shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1 text-xs font-semibold transition ${
                 categoryFilter === cat
                   ? slotStyles[cat].badge
                   : 'bg-slate-800/60 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
@@ -290,8 +293,9 @@ export function MappoolRoundPost({ maps, locale }: Props) {
                 </div>
 
                 {/* Stats + Beatmap Link */}
-                <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0">
-                  <div className="flex items-center gap-3 font-mono-num text-xs">
+                {/* Phones: stats and the beatmap link share one line (ID chip and link text drop out). */}
+                <div className="flex items-center justify-between gap-2.5 lg:shrink-0 lg:justify-start">
+                  <div className="flex min-w-0 items-center gap-3 font-mono-num text-xs">
                     {m.sr !== undefined && tier && (
                       <div className="flex flex-col gap-1" title="Star Rating">
                         <div className={`flex items-center gap-1 ${tier.text}`}>
@@ -319,7 +323,7 @@ export function MappoolRoundPost({ maps, locale }: Props) {
                       </div>
                     )}
                     {m.beatmapId > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded bg-slate-900/90 px-2 py-1 text-[11px] text-slate-400 ring-1 ring-slate-800">
+                      <span className="hidden items-center gap-1 rounded bg-inset/50 px-2 py-1 text-[11px] text-slate-400 ring-1 ring-slate-700/50 sm:inline-flex">
                         <Hash className="h-3 w-3 text-slate-400" />
                         {m.beatmapId}
                       </span>
@@ -331,9 +335,12 @@ export function MappoolRoundPost({ maps, locale }: Props) {
                       href={beatmapUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-sky-400/30 bg-sky-500/10 px-2.5 py-1.5 text-[11px] font-medium text-sky-300 transition hover:bg-sky-500/20"
+                      aria-label={`${t(locale, 'round.beatmapPage')}: ${m.title}`}
+                      title={t(locale, 'round.beatmapPage')}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-sky-400/30 bg-sky-500/10 px-2.5 py-1.5 text-[11px] font-medium text-sky-300 transition hover:bg-sky-500/20"
                     >
-                      {t(locale, 'round.beatmapPage')} <ExternalLink className="h-3 w-3" />
+                      <span className="hidden sm:inline">{t(locale, 'round.beatmapPage')}</span>
+                      <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                 </div>
