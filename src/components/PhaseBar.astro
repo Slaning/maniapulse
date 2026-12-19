@@ -2,6 +2,7 @@
 import { formatDeadline, phaseAt, phaseBarStates, type Schedule } from '../lib/schedule';
 import type { Locale } from '../i18n';
 import { phaseStepLabel } from '../i18n/labels';
+import Countdown from './Countdown.astro';
 
 interface Props {
   schedule: Schedule;
@@ -30,6 +31,12 @@ const steps = [
       <span class="phase-dot"></span>
       <span class="phase-label">{step.label}</span>
       {step.detail && <span class="phase-detail">{step.detail}</span>}
+      {/* Live time left while registration runs; BaseLayout hides it once the window closes. */}
+      {step.key === 'open' && phase === 'open' && (
+        <span class="phase-detail phase-countdown" data-registration={JSON.stringify(schedule)}>
+          <Countdown deadline={schedule.registrationDeadline} locale={locale} />
+        </span>
+      )}
     </div>
   ))}
 </div>

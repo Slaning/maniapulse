@@ -605,6 +605,8 @@ html[data-theme="day"] {
 }
 
 .phase-step {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
@@ -635,6 +637,31 @@ html[data-theme="day"] {
   font-variant-numeric: tabular-nums;
   font-size: 0.72rem;
   color: var(--color-slate-400);
+}
+
+/* Progress rail along the top edge: filled for steps reached, half-filled for the current one. */
+.phase-step::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  height: 2px;
+  width: 0;
+  background: var(--color-sky-400);
+  transition: width 0.3s ease;
+}
+
+.phase-step[data-state="done"]::before {
+  width: 100%;
+}
+
+.phase-step[data-state="current"]::before {
+  width: 50%;
+  background: linear-gradient(90deg, var(--color-sky-400), var(--color-emerald-400));
+}
+
+.phase-countdown {
+  color: var(--color-emerald-300);
+  font-weight: 600;
 }
 
 .phase-step[data-state="done"] {

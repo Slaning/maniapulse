@@ -57,7 +57,7 @@ interface LinkItem {
 }
 
 const secondaryClass =
-  'rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/50';
+  'rounded-lg border border-slate-700/60 bg-slate-800/35 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/50 hover:bg-slate-800/60';
 
 const primaryLinks: LinkItem[] = [];
 if (isOpen && tournament.links.regForm) {
@@ -156,7 +156,7 @@ const poolLabel = linkedPoolGroup
       <div class="mt-5 space-y-2.5">
         {linkGroups.map((group) => (
           <div class="flex flex-wrap items-center gap-2.5">
-            <span class="w-16 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <span class="w-20 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               {group.label}
             </span>
             {group.links.map((link) => (
@@ -175,7 +175,7 @@ const poolLabel = linkedPoolGroup
 
         {linkedPoolGroup && (
           <div class="flex flex-wrap items-center gap-2.5">
-            <span class="w-16 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <span class="w-20 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               {t(locale, 'tournament.groupPool')}
             </span>
             <a
@@ -209,7 +209,7 @@ const poolLabel = linkedPoolGroup
         <h2 class="text-base font-bold text-white">{t(locale, 'tournament.highlights')}</h2>
         <ol class="mt-4 grid gap-2.5 sm:grid-cols-2">
           {tournament.highlights.map((item, index) => (
-            <li class="flex items-start gap-3 rounded-xl border border-slate-800/80 bg-inset p-3.5">
+            <li class="flex items-start gap-3 rounded-xl border border-slate-700/40 bg-inset/40 p-3.5">
               <span class="font-mono-num text-xs font-bold leading-relaxed text-sky-400">
                 {String(index + 1).padStart(2, '0')}
               </span>
@@ -229,18 +229,25 @@ const poolLabel = linkedPoolGroup
             {relatedNews.map((entry) => (
               <a
                 href={localePath(locale, `/news/${baseId(entry.id)}`)}
-                class="block rounded-xl border border-slate-800 bg-inset p-4 transition hover:border-sky-400/40"
+                class="group block rounded-xl border border-slate-700/40 bg-inset/40 p-4 transition hover:border-sky-400/40 hover:bg-inset/70"
               >
                 <div class="flex items-center gap-2 text-xs text-slate-400">
-                  <span class="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">
+                  <span
+                    class:list={[
+                      'rounded px-1.5 py-0.5',
+                      entry.data.newsType === '时事焦点'
+                        ? 'bg-rose-500/12 text-rose-300'
+                        : 'bg-sky-500/12 text-sky-300',
+                    ]}
+                  >
                     {entry.data.newsType
                       ? newsTypeLabel(entry.data.newsType, locale)
                       : categoryLabel(entry.data.category, locale)}
                   </span>
                   <span class="font-mono-num">{entry.data.pubDate.toISOString().slice(0, 10)}</span>
                 </div>
-                <div class="mt-1.5 font-semibold text-white">{entry.data.title}</div>
-                <p class="mt-1 text-xs text-slate-400">{entry.data.summary}</p>
+                <div class="mt-1.5 font-semibold text-white transition group-hover:text-sky-300">{entry.data.title}</div>
+                <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-400">{entry.data.summary}</p>
               </a>
             ))}
           </div>
@@ -249,7 +256,7 @@ const poolLabel = linkedPoolGroup
     </div>
 
     <!-- Specs Sidebar -->
-    <aside class="lg:col-span-4">
+    <aside class="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
       <div class="glass p-5">
         <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">
           {t(locale, 'tournament.specs')}
@@ -275,7 +282,7 @@ const poolLabel = linkedPoolGroup
           </div>
           <div class="flex justify-between gap-2 border-b border-slate-800/80 pb-2.5">
             <dt class="text-slate-400">{t(locale, 'tournament.specDeadline')}</dt>
-            <dd class="text-right font-mono-num text-emerald-300">
+            <dd class:list={['text-right font-mono-num', isOpen ? 'text-emerald-300' : 'text-slate-200']}>
               {deadlineDisplay(tournament)}
             </dd>
           </div>
