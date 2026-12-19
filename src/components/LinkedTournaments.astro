@@ -1,0 +1,56 @@
+---
+import type { Tournament } from '../types/tournament';
+import { localePath, type Locale } from '../i18n';
+import { t, tf } from '../i18n/ui';
+
+interface Props {
+  tournaments: Tournament[];
+  locale: Locale;
+  accent?: 'sky' | 'amber';
+}
+
+const { tournaments, locale, accent = 'sky' } = Astro.props;
+const many = tournaments.length > 1;
+// Full class names so Tailwind can see them.
+const tone = {
+  sky: { glass: 'glass-sky', label: 'text-sky-300', hover: 'group-hover:text-sky-300' },
+  amber: { glass: 'glass-amber', label: 'text-amber-300', hover: 'group-hover:text-amber-300' },
+}[accent];
+---
+
+{tournaments.length > 0 && (
+  <section class="mt-6">
+    <p class:list={['text-[11px] font-semibold uppercase tracking-wider', tone.label]}>
+      {many
+        ? tf(locale, 'article.linkedTournaments', { count: tournaments.length })
+        : t(locale, 'article.linkedTournament')}
+    </p>
+    {/* A weekly roundup can link six events: a compact grid keeps them from pushing the story off screen. */}
+    <div class:list={['mt-2.5 grid grid-cols-1 gap-2.5', many && 'sm:grid-cols-2']}>
+      {tournaments.map((event) => (
+        <a
+          href={localePath(locale, `/tournaments/${event.slug}`)}
+          class:list={['glass group flex min-w-0 items-center justify-between gap-3 px-4 py-3 transition', tone.glass]}
+        >
+          <div class="min-w-0">
+            <div
+              class:list={['truncate text-sm font-bold text-white transition', tone.hover]}
+              title={event.name}
+            >
+              {event.name}
+            </div>
+            <div class="mt-0.5 truncate text-xs text-slate-400" title={`${event.format} · ${event.rankRange}`}>
+              {event.format} · {event.rankRange}
+            </div>
+          </div>
+          <span
+            class:list={['shrink-0 text-xs font-semibold transition group-hover:translate-x-0.5', tone.label]}
+            aria-hidden="true"
+          >
+            {many ? '→' : t(locale, 'article.openTournament')}
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}

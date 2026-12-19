@@ -1,4 +1,4 @@
-import { ArrowUpRight, Calendar, Clock, Flame, Newspaper, Tag } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, Flame, Newspaper, Tag } from 'lucide-react';
 import type { ArticleFeedItem, NewsSubType } from '../lib/articles';
 import type { Locale } from '../i18n';
 import { localePath } from '../i18n';
@@ -72,9 +72,10 @@ export function ArticleCard({ item, phase, archive, locale }: Props) {
           </span>
         </div>
 
-        <span className="inline-flex items-center gap-1 text-xs text-slate-400 transition group-hover:text-sky-400">
+        {/* The whole card is the link; on phones this hint only pushed the date onto a second line. */}
+        <span className="hidden items-center gap-1 text-xs text-slate-400 transition group-hover:text-sky-400 sm:inline-flex">
           {t(locale, 'card.readFull')}
-          <ArrowUpRight className="h-3.5 w-3.5" />
+          <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
         </span>
       </div>
 
@@ -89,7 +90,7 @@ export function ArticleCard({ item, phase, archive, locale }: Props) {
           <span className="text-[11px] text-slate-400">{item.author}</span>
         ) : (
           <div className="flex flex-wrap items-center gap-1.5">
-            <Tag className="h-3.5 w-3.5 text-slate-600" />
+            <Tag className="h-3.5 w-3.5 text-slate-500" />
             {item.tags.slice(0, 4).map((tag) => (
               <span
                 key={tag}

@@ -170,6 +170,7 @@ export const ui = {
 
     // Articles
     'article.linkedTournament': '关联赛事专题',
+    'article.linkedTournaments': '关联赛事专题 · {count} 场',
     'article.openTournament': '进入赛事页 →',
     'article.readTime': '预计阅读 {time}',
     'article.toc': '本文目录',
@@ -462,6 +463,7 @@ export const ui = {
 
     // Articles
     'article.linkedTournament': 'Linked tournament',
+    'article.linkedTournaments': 'Linked tournaments · {count}',
     'article.openTournament': 'Open tournament page →',
     'article.readTime': 'Read time {time}',
     'article.toc': 'On this page',

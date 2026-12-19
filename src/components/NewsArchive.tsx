@@ -45,25 +45,27 @@ export function NewsArchive({ items, renderedAt, locale }: Props) {
   return (
     <div className="space-y-5">
       {/* News-only Category Filter Bar */}
-      <div className="glass flex flex-wrap items-center justify-between gap-3 p-3.5">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="glass flex items-center justify-between gap-3 p-3.5">
+        <div className="no-scrollbar -my-1 flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto py-1">
           {subTypeTabs.map((tab) => (
             <button
               key={tab.value}
               type="button"
               aria-pressed={activeType === tab.value}
               onClick={() => setActiveType(tab.value)}
-              className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                 activeType === tab.value
                   ? 'bg-sky-500 text-slate-950 shadow-sm shadow-sky-500/20'
-                  : 'bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white'
+                  : `bg-slate-800/40 ring-1 ring-slate-700/50 hover:bg-slate-800/70 hover:text-white ${
+                      counts[tab.value] === 0 ? 'text-slate-500' : 'text-slate-300'
+                    }`
               }`}
             >
               {tabLabel(tab.value)} ({counts[tab.value]})
             </button>
           ))}
         </div>
-        <span className="font-mono-num text-xs text-slate-400">
+        <span className="hidden shrink-0 font-mono-num text-xs text-slate-400 sm:inline">
           {tf(locale, 'news.total', { count: filtered.length })}
         </span>
       </div>
