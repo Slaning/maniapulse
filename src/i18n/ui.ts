@@ -166,6 +166,10 @@ export const ui = {
     'guides.read': '阅读指南 →',
     'guides.empty': '暂无指南文章。',
     'guides.badge': '指南',
+    'guides.nextTitle': '读完之后',
+    'guides.nextHall': '按段位找一场能报名的比赛',
+    'guides.nextPools': '下载往届图池提前练习',
+    'guides.nextSubmit': '投稿你的参赛经验或教程',
     'guides.articleTitle': '{title} — 指南 — ManiaPulse',
 
     // Articles
@@ -459,6 +463,10 @@ export const ui = {
     'guides.read': 'Read guide →',
     'guides.empty': 'No guide articles yet.',
     'guides.badge': 'Guide',
+    'guides.nextTitle': 'After reading',
+    'guides.nextHall': 'Find an event open to your rank',
+    'guides.nextPools': 'Download past pools to practise',
+    'guides.nextSubmit': 'Share your own tips or tutorial',
     'guides.articleTitle': '{title} — Guides — ManiaPulse',
 
     // Articles

@@ -32,13 +32,13 @@ const otherLocale: Locale = locale === defaultLocale ? 'en' : defaultLocale;
       </a>
       <a
         href={localePath(locale, '/tournaments')}
-        class="rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/50"
+        class="rounded-lg border border-slate-700/60 bg-slate-800/35 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-sky-400/50"
       >
         {t(locale, 'notFound.tournaments')}
       </a>
       <a
         href={localePath(locale, '/mappools')}
-        class="rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-fuchsia-400/50"
+        class="rounded-lg border border-slate-700/60 bg-slate-800/35 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-fuchsia-400/50"
       >
         {t(locale, 'notFound.mappools')}
       </a>
@@ -46,7 +46,7 @@ const otherLocale: Locale = locale === defaultLocale ? 'en' : defaultLocale;
         href={localePath(otherLocale, '/')}
         hreflang={otherLocale === 'en' ? 'en' : 'zh-CN'}
         lang={otherLocale === 'en' ? 'en' : 'zh-CN'}
-        class="rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2 text-xs font-medium text-slate-400 transition hover:border-sky-400/50 hover:text-slate-200"
+        class="rounded-lg border border-slate-700/60 bg-slate-800/35 px-4 py-2 text-xs font-medium text-slate-400 transition hover:border-sky-400/50 hover:text-slate-200"
       >
         {t(locale, 'notFound.otherLang')}
       </a>

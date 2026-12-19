@@ -11,6 +11,13 @@ interface Props {
 
 const { locale } = Astro.props;
 
+// Next steps that pair with the guides; every target is an existing section of the site.
+const nextSteps = [
+  { href: '/tournaments', title: t(locale, 'nav.tournaments'), text: t(locale, 'guides.nextHall'), dot: 'bg-sky-400' },
+  { href: '/mappools', title: t(locale, 'nav.mappools'), text: t(locale, 'guides.nextPools'), dot: 'bg-fuchsia-400' },
+  { href: '/submit', title: t(locale, 'nav.submit'), text: t(locale, 'guides.nextSubmit'), dot: 'bg-emerald-400' },
+];
+
 const guides = (await getArticles(locale))
   .map(({ entry }) => entry)
   .filter((entry) => entry.data.category === '指南')
@@ -81,6 +88,29 @@ const guides = (await getArticles(locale))
           </div>
         </a>
       ))}
+
+      <aside class="glass p-5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">{t(locale, 'guides.nextTitle')}</h2>
+        <ul class="mt-3 space-y-2">
+          {nextSteps.map((step) => (
+            <li>
+              <a
+                href={localePath(locale, step.href)}
+                class="group flex items-center justify-between gap-3 rounded-xl border border-slate-700/40 bg-inset/40 px-4 py-3 transition hover:border-amber-400/40 hover:bg-inset/70"
+              >
+                <span class="min-w-0">
+                  <span class="flex items-center gap-2 text-sm font-semibold text-white transition group-hover:text-amber-300">
+                    <span class={`h-1.5 w-1.5 shrink-0 rounded-full ${step.dot}`}></span>
+                    {step.title}
+                  </span>
+                  <span class="mt-0.5 block text-xs text-slate-400">{step.text}</span>
+                </span>
+                <span class="shrink-0 text-xs text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-amber-300" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
     </div>
   )}
 </BaseLayout>

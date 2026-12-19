@@ -15,7 +15,7 @@ import { tournamentErrors } from '../lib/validation';
 import { useClock } from './useClock';
 
 const inputStyle =
-  'w-full rounded-lg border border-slate-700 bg-well px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400';
+  'w-full rounded-lg border border-slate-700/60 bg-well/55 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-sky-400 focus:bg-well/80';
 const initial = {
   name: '',
   shortName: '',
