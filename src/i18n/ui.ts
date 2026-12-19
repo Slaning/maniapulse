@@ -90,6 +90,7 @@ export const ui = {
     'filter.total': '共 {count} 条',
     'filter.empty': '当前筛选组合下暂无内容，试试点击「重置」或切换其他条件。',
     'board.search': '搜索赛事名、主办方、段位...',
+    'board.clearSearch': '清空搜索',
     'board.empty': '没有找到匹配的赛事，请放宽筛选条件或清空搜索词。',
 
     // Feed cards
@@ -381,6 +382,7 @@ export const ui = {
     'filter.total': '{count} items',
     'filter.empty': 'Nothing matches this filter combination. Try “Reset” or pick other conditions.',
     'board.search': 'Search name, host, rank...',
+    'board.clearSearch': 'Clear search',
     'board.empty': 'No matching tournament — relax the filters or clear the search term.',
 
     // Feed cards

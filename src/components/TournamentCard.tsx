@@ -1,10 +1,10 @@
-import { Users, Trophy, ArrowUpRight, CalendarClock, Globe } from 'lucide-react';
+import { Users, Trophy, ArrowUpRight, CalendarClock, CalendarDays, Globe, Timer } from 'lucide-react';
 import type { TournamentCardData } from '../lib/cards';
 import type { Phase } from '../lib/schedule';
 import type { Locale } from '../i18n';
 import { localePath } from '../i18n';
 import { deadlineDisplay } from '../i18n/data';
-import { regionLabel } from '../i18n/labels';
+import { countdownText, regionLabel } from '../i18n/labels';
 import { t as tr, tf } from '../i18n/ui';
 import { RankBadge } from './RankBadge';
 import { KeyModeBadge } from './KeyModeBadge';
@@ -35,14 +35,22 @@ interface Props {
   t: TournamentCardData;
   phase: Phase;
   board?: boolean;
+  /** Clock from useClock; enables the live registration countdown on open board cards. */
+  now?: number;
   locale: Locale;
 }
-export function TournamentCard({ t: card, phase, board, locale }: Props) {
+export function TournamentCard({ t: card, phase, board, now, locale }: Props) {
   const deadline = deadlineDisplay(card);
   const detailHref = localePath(locale, `/tournaments/${card.slug}`);
+  const isOpen = phase === 'open';
+  // Same helper and clock as the server render, so hydration sees identical text.
+  const countdown =
+    board && isOpen && now !== undefined ? countdownText(card.registrationDeadline, now, locale) : '';
+  // Ended events drop their accent rim so live ones stand out in the grid.
+  const rim = phase === 'finished' ? 'border-t-slate-600' : boardBorder[card.accentColor];
   return board ? (
     <article
-      className={`glass ${hoverAccent[card.accentColor]} flex flex-col justify-between border-t-2 ${boardBorder[card.accentColor]} p-5 transition`}
+      className={`glass ${hoverAccent[card.accentColor]} flex flex-col justify-between border-t-2 ${rim} p-5 transition`}
     >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -78,7 +86,7 @@ export function TournamentCard({ t: card, phase, board, locale }: Props) {
             <dt className="flex items-center gap-1 text-slate-400">
               <Trophy className="h-3.5 w-3.5" /> {tr(locale, 'card.rankGate')}
             </dt>
-            <dd className="mt-0.5 truncate font-medium text-slate-200" title={card.rankRange}>
+            <dd className="mt-0.5 line-clamp-2 font-medium text-slate-200" title={card.rankRange}>
               {card.rankRange}
             </dd>
           </div>
@@ -86,10 +94,21 @@ export function TournamentCard({ t: card, phase, board, locale }: Props) {
             <dt className="flex items-center gap-1 text-slate-400">
               <CalendarClock className="h-3.5 w-3.5" /> {tr(locale, 'card.deadline')}
             </dt>
-            <dd className="mt-0.5 font-mono-num font-medium text-emerald-300">{deadline}</dd>
+            {/* Green only while registration is actually open; a passed deadline reads neutral. */}
+            <dd className={`mt-0.5 font-mono-num font-medium ${isOpen ? 'text-emerald-300' : 'text-slate-300'}`}>
+              {deadline}
+            </dd>
+            {countdown && (
+              <dd className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-emerald-500/12 px-1.5 py-0.5 font-mono-num text-[11px] font-semibold text-emerald-300">
+                <Timer className="h-3 w-3" />
+                {countdown}
+              </dd>
+            )}
           </div>
           <div>
-            <dt className="text-slate-400">{tr(locale, 'card.schedule')}</dt>
+            <dt className="flex items-center gap-1 text-slate-400">
+              <CalendarDays className="h-3.5 w-3.5" /> {tr(locale, 'card.schedule')}
+            </dt>
             <dd className="mt-0.5 font-mono-num text-slate-300">
               {card.startDate.slice(5)} ~ {card.endDate.slice(5)}
             </dd>

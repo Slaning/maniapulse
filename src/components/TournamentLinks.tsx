@@ -8,17 +8,17 @@ import { t as tr } from '../i18n/ui';
 export function TournamentLinks({
   t,
   phase,
-  board,
   locale,
 }: {
   t: TournamentCardData;
   phase: Phase;
+  /** Kept for callers; the board and feed now show the same links. */
   board?: boolean;
   locale: Locale;
 }) {
   return (
     <>
-      {t.links.regForm && phase === 'open' && !board && (
+      {t.links.regForm && phase === 'open' && (
         <a
           href={t.links.regForm}
           target="_blank"
